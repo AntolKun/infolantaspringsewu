@@ -1,0 +1,115 @@
+# Produksi. Jalankan dari folder proyek:
+#   sudo docker compose -f deploy/docker-compose.prod.yml up -d --build
+# Semua pengaturan rahasia ada di deploy/.env (salin dari .env.example).
+name: lilin
+
+services:
+  # Database. Tidak ada "ports": hanya bisa dijangkau sesama kontainer, jadi tidak bentrok
+  # dengan Postgres lain di server dan tidak bisa diakses dari luar.
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: satlantas
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?isi DB_PASSWORD di deploy/.env}
+      POSTGRES_DB: satlantas
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U satlantas -d satlantas"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    cpus: 1.5
+    mem_limit: 1g
+
+  # Routing. Memakai tile yang sudah jadi di valhalla/custom_files (tidak membangun ulang).
+  valhalla:
+    image: ghcr.io/valhalla/valhalla-scripted:latest
+    restart: unless-stopped
+    volumes:
+      - ../valhalla/custom_files:/custom_files
+    environment:
+      build_admins: "True" # Indonesia berkendara di sisi kiri
+      build_time_zones: "False"
+      build_elevation: "False"
+      build_tar: "True"
+      use_tiles_ignore_pbf: "True" # tile sudah ada: jangan dibangun ulang
+      force_rebuild: "False"
+      serve_tiles: "True"
+      server_threads: "3"
+    # Batas pemakaian supaya lonjakan routing tidak mengganggu aplikasi lain di server yang sama
+    cpus: 3
+    mem_limit: 4g
+
+  api:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile.server
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: postgres://satlantas:${DB_PASSWORD}@db:5432/satlantas
+      VALHALLA_URL: http://valhalla:8002
+      PHOTON_URL: ${PHOTON_URL:-https://photon.komoot.io}
+      JWT_SECRET: ${JWT_SECRET:?isi JWT_SECRET di deploy/.env}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?isi ADMIN_PASSWORD di deploy/.env}
+      COOKIE_SECURE: ${COOKIE_SECURE:-1}
+      TRUST_PROXY: "1" # IP pengguna dibaca dari header proxy/tunnel (aman: server hanya bisa dijangkau lewat web)
+    volumes:
+      - ./data/uploads:/app/uploads
+      - ./data/backups:/app/backups
+      - ../tiles:/tiles:ro
+    cpus: 2
+    mem_limit: 1g
+
+  # Melayani aplikasi user (/), admin (/admin/), foto, dan peta; meneruskan /api ke server.
+  # Hanya terbuka untuk server itu sendiri (127.0.0.1); tunnel atau proxy-lah yang menghadap internet.
+  web:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile.web
+    restart: unless-stopped
+    depends_on:
+      - api
+    ports:
+      - "127.0.0.1:${WEB_PORT:-8080}:8080"
+    volumes:
+      - ./data/uploads:/srv/uploads:ro
+      - ../tiles:/srv/tiles:ro
+    cpus: 1
+    mem_limit: 256m
+
+  # --- Tunnel Cloudflare (pilih salah satu, lihat deploy/README.md) ---
+
+  # Uji cepat dari HP: alamat https sementara (acak), tanpa akun dan tanpa domain. Hentikan setelah selesai menguji.
+  #   docker compose -f deploy/docker-compose.prod.yml --profile quick up -d tunnel-quick
+  tunnel-quick:
+    image: cloudflare/cloudflared:latest
+    profiles: ["quick"]
+    restart: "no"
+    command: tunnel --no-autoupdate --url http://web:8080
+    depends_on:
+      - web
+    mem_limit: 128m
+
+  # Tunnel bernama (domain sendiri, alamat tetap).
+  #   docker compose -f deploy/docker-compose.prod.yml --profile tunnel up -d
+  tunnel:
+    image: cloudflare/cloudflared:latest
+    profiles: ["tunnel"]
+    restart: unless-stopped
+    command: tunnel --no-autoupdate run
+    environment:
+      # Tidak ditandai wajib: Compose memeriksa variabel semua layanan walau profilnya tidak dipakai.
+      # Bila kosong, tunnel ini berhenti dengan pesan galat dari cloudflared.
+      TUNNEL_TOKEN: ${TUNNEL_TOKEN:-}
+    depends_on:
+      - web
+    mem_limit: 128m
+
+volumes:
+  pgdata:

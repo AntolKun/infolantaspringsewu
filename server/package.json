@@ -1,0 +1,15 @@
+{
+  "name": "satlantas-server",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node --watch src/index.js",
+    "test": "node --test src/validate.test.js src/routing.test.js src/search.test.js src/monitor.test.js src/backup.test.js src/net.test.js"
+  },
+  "dependencies": {
+    "@hono/node-server": "^2.1.9",
+    "fflate": "^0.8.3",
+    "hono": "^4.13.19",
+    "pg": "^8.23.1"
+  }
+}

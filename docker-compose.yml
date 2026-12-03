@@ -1,0 +1,26 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: satlantas
+      POSTGRES_PASSWORD: satlantas
+      POSTGRES_DB: satlantas
+    ports: ["5432:5432"]
+    volumes: [pgdata:/var/lib/postgresql/data]
+
+  # Routing. Pertama kali dijalankan, tile dibangun dari valhalla/custom_files/*.osm.pbf (beberapa menit).
+  valhalla:
+    image: ghcr.io/valhalla/valhalla-scripted:latest
+    ports: ["8002:8002"]
+    volumes: ["./valhalla/custom_files:/custom_files"]
+    environment:
+      build_admins: "True" # wajib: dari sini Valhalla tahu Indonesia berkendara di sisi kiri
+      build_time_zones: "False"
+      build_elevation: "False"
+      build_tar: "True"
+      use_tiles_ignore_pbf: "True" # setelah tile ada, jangan dibangun ulang saat restart
+      force_rebuild: "False"
+      serve_tiles: "True"
+      server_threads: "3"
+volumes:
+  pgdata:

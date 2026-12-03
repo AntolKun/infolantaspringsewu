@@ -1,0 +1,14 @@
+node_modules
+dist
+server/uploads
+*.log
+.jwt_secret
+tiles/*.pmtiles
+tiles/pmtiles-cli
+valhalla/custom_files/*
+!valhalla/custom_files/.gitkeep
+server/backups
+deploy/.env
+deploy/data
+lilin-release.tar.gz
+_rehearsal

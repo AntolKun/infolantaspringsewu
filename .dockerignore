@@ -1,0 +1,13 @@
+# Konteks build Docker harus kecil: jangan sertakan data besar dan hasil build.
+**/node_modules
+**/dist
+.git
+*.log
+valhalla
+tiles
+deploy/data
+deploy/.env
+server/uploads
+server/backups
+server/.jwt_secret
+lilin-release.tar.gz

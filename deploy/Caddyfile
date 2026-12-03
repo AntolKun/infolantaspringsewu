@@ -1,0 +1,50 @@
+{
+	admin off
+	# HTTPS ditangani Cloudflare / tunnel di depan; Caddy hanya melayani HTTP di jaringan internal.
+	auto_https off
+}
+
+:8080 {
+	encode zstd gzip
+
+	# API → server Node
+	handle /api/* {
+		reverse_proxy api:3001
+	}
+
+	# Foto marker (hasil unggahan) dan peta lokal: dilayani langsung, boleh di-cache lama
+	handle /uploads/* {
+		root * /srv
+		header Cache-Control "public, max-age=2592000"
+		file_server
+	}
+	handle /tiles/* {
+		root * /srv
+		header Cache-Control "public, max-age=86400"
+		file_server
+	}
+
+	# Admin di /admin/
+	redir /admin /admin/ permanent
+	handle_path /admin/* {
+		root * /srv/admin
+		# index.html harus selalu dicek ulang; berkas di /assets/ bernama dengan hash isinya, jadi aman di-cache setahun
+		@shell not path /assets/*
+		header @shell Cache-Control "no-cache"
+		@assets path /assets/*
+		header @assets Cache-Control "public, max-age=31536000, immutable"
+		try_files {path} /index.html
+		file_server
+	}
+
+	# Aplikasi user di /
+	handle {
+		root * /srv/app
+		@shell not path /assets/*
+		header @shell Cache-Control "no-cache"
+		@assets path /assets/*
+		header @assets Cache-Control "public, max-age=31536000, immutable"
+		try_files {path} /index.html
+		file_server
+	}
+}

@@ -1,0 +1,15 @@
+# Tahap 1: bangun aplikasi user dan admin
+FROM node:22-alpine AS build
+WORKDIR /w
+COPY app/package.json app/package-lock.json app/
+COPY admin/package.json admin/package-lock.json admin/
+RUN npm --prefix app ci && npm --prefix admin ci
+COPY app app
+COPY admin admin
+RUN npm --prefix app run build && npm --prefix admin run build
+
+# Tahap 2: Caddy melayani berkas statis dan meneruskan /api ke server
+FROM caddy:2-alpine
+COPY deploy/Caddyfile /etc/caddy/Caddyfile
+COPY --from=build /w/app/dist /srv/app
+COPY --from=build /w/admin/dist /srv/admin
