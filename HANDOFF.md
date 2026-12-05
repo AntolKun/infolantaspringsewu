@@ -26,11 +26,11 @@ Buat rilis (`bash deploy/make-release.sh`), unggah, ekstrak di `/opt/lilin` (dat
 `sudo docker compose -f deploy/docker-compose.prod.yml up -d --build`. Tunnel berjalan terpisah (`docker ps` → `lilin-tunnel`, `--restart unless-stopped`); kredensialnya di `/opt/lilin/deploy/data/cloudflared`.
 
 ## Yang masih terbuka (urut prioritas)
-1. **Pencarian tidak lengkap**: Photon publik (data OSM) tidak punya mis. Katedral Kristus Raja Tanjungkarang. Pilihan yang ditawarkan: (4) catat pencarian gagal di admin, (2) Photon sendiri di server, (1) Google Places sebagai cadangan (butuh kartu kredit), tabel "Tempat" milik sendiri. **Menunggu keputusan pengguna.** Pengguna menegaskan tujuan tidak bisa ditebak, jadi daftar manual saja tidak cukup.
-2. Cache Rules Cloudflare (internet kantor ±40 Mbps), lihat `deploy/README.md` langkah 7.
-3. UptimeRobot di `/api/health`.
+1. **Pencarian tidak lengkap**: Photon publik (data OSM) tidak punya mis. Katedral Kristus Raja Tanjungkarang. Pilihan yang ditawarkan: (4) catat pencarian gagal di admin, (2) Photon sendiri di server, (1) Google Places sebagai cadangan (butuh kartu kredit), tabel "Tempat" milik sendiri. **Menunggu keputusan pengguna** untuk Photon sendiri / Google Places. Opsi (4) sudah dibuat (5 Des, belum di-commit/deploy): pencarian tanpa hasil dicatat di tabel `search_misses`, dilihat di admin menu "Pencarian Gagal". Pengguna menegaskan tujuan tidak bisa ditebak, jadi daftar manual saja tidak cukup.
+2. ~~Cache Rules Cloudflare~~ **Selesai 5 Des** (3 aturan, urutan penting; lihat `deploy/README.md` langkah 7). Uji beban sampai 100 pengguna serentak: 0 error.
+3. ~~UptimeRobot~~ **Selesai 5 Des**: monitor HTTP `/api/health` tiap 5 menit, notifikasi email ke akun pemilik. (Akun UptimeRobot milik pengguna; belum ada monitor untuk halaman utama.)
 4. Tutup/batasi ESXi (port 8022) dan SSH (port 22) dari internet; kunci SSH, fail2ban.
-5. Salin backup ke luar server secara berkala; backup otomatis hanya di server yang sama.
+5. Salin backup ke luar server secara berkala: **sudah ada skrip** `scripts/pull-backups.ps1` (kunci SSH khusus `~/.ssh/satlantas_backup`, tarikan pertama 5 Des ke `salinan-backup/`, 3 berkas). Masih manual; belum dijadwalkan. Di laptop baru, kunci dan folder ini perlu dibuat/disalin ulang. Catatan: per 5 Des backup server hanya berisi 1 marker uji dan 0 koridor (data asli belum diisi).
 6. Jadwalkan reboot server (kernel); **jangan** `do-release-upgrade` sebelum Lilin.
 7. Bersihkan data uji (marker "TES - hapus"), pastikan password admin server kuat, isi data Pringsewu asli.
 8. Uji beban; uji lanjutan di HP lain/merek lain, layar terkunci, baterai, uji berkendara; mode Google Maps belum diuji; foto-dalam-backup belum diuji dengan data asli.

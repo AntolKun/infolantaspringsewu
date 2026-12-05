@@ -108,10 +108,27 @@ sudo docker compose -f deploy/docker-compose.prod.yml --profile tunnel up -d
 
 Aturan cache (Cloudflare → Caching → Cache Rules) supaya bandwidth server hemat:
 
-- `/tiles/*`, `/uploads/*`, dan `/assets/*` (aplikasi user) serta `/admin/assets/*`: **Eligible for cache**, edge TTL panjang.
-- `/api/markers`, `/api/corridors`, `/api/categories`, `/api/settings`: **Eligible for cache**, pilih **Use cache-control header if present**
-  (server mengirim cache 15 detik untuk pengunjung, dan tidak ada cache untuk admin yang login).
-- `/api/*` lainnya: jangan di-cache.
+Cloudflare sudah men-cache `/assets/*` (js/css/font) sendiri. Yang **tidak** di-cache tanpa aturan: peta `.pmtiles` (ekstensinya tidak dikenal)
+dan data publik API. Buat 3 aturan ini, **urutannya penting**: di Cache Rules aturan yang **lebih bawah menimpa** yang di atas
+(sudah terpasang di Cloudflare per 5 Des 2026, urutan 1 → 3):
+
+1. **Peta.** `starts_with(http.request.uri.path, "/tiles/")` → **Eligible for cache**, Edge TTL **Use cache-control header if present, bypass cache if not** (server: 1 hari).
+2. **Data publik.** `http.request.uri.path in {"/api/markers" "/api/corridors" "/api/categories" "/api/settings"}` → **Eligible for cache**,
+   Edge TTL **Use cache-control header if present, bypass cache if not** (server: 15 detik), dan **Browser TTL: Respect origin TTL**.
+   ⚠️ Tanpa Browser TTL ini Cloudflare menulis ulang `max-age=15` menjadi 4 jam, dan HP pengguna menyimpan status macet selama itu.
+3. **Admin jangan dicache (harus PALING BAWAH).** `starts_with(http.request.uri.path, "/api/") and http.cookie contains "session="` → **Bypass cache**.
+   (Cloudflare mengabaikan `Vary: Cookie`; kalau aturan ini di atas, ia ditimpa aturan 2 dan admin bisa melihat data lama sampai 15 detik.)
+4. *(opsional)* `/uploads/*` → **Eligible for cache**, **Use cache-control header if present** (server: 30 hari; foto umumnya sudah di-cache karena ekstensinya `.jpg`/`.png`).
+
+`/api/*` lainnya (login, rute, pencarian, admin) jangan di-cache.
+
+Cek hasilnya (jalankan dua kali; kedua harus `HIT`, dan `Cache-Control` API tetap `max-age=15`, bukan 14400):
+
+```bash
+curl -s -o /dev/null -D - https://DOMAIN/api/corridors | grep -iE 'cache-control|cf-cache-status'
+curl -s -o /dev/null -D - -H "Range: bytes=0-99" https://DOMAIN/tiles/lampung.pmtiles | grep -i cf-cache-status
+curl -s -o /dev/null -D - -H "Cookie: session=x" https://DOMAIN/api/corridors | grep -i cf-cache-status   # harus DYNAMIC (admin tidak dicache)
+```
 
 ## 7b. Tunnel bernama tanpa dashboard Zero Trust (tanpa kartu)
 
@@ -148,8 +165,12 @@ sudo docker run -d --name lilin-tunnel --restart unless-stopped --network lilin_
 
 - Di admin: **hapus data contoh** dan **ganti password** (Pengaturan).
 - Daftarkan `https://domain-anda/api/health` ke pemantau luar (mis. UptimeRobot).
-- **Salin backup ke tempat lain secara berkala.** Backup otomatis ada di `deploy/data/backups/` (di server yang sama). Contoh dari komputer lain:
-  `rsync -a user@server:/opt/lilin/deploy/data/backups/ ./salinan-backup/`
+- **Salin backup ke tempat lain secara berkala.** Backup otomatis ada di `deploy/data/backups/` (di server yang sama; server menyimpan 14 terakhir).
+  Dari laptop Windows: `powershell -ExecutionPolicy Bypass -File scripts\pull-backups.ps1` menarik berkas baru ke `salinan-backup/` (di luar Git, tidak pernah menghapus salinan lama).
+  Syarat sekali saja: kunci khusus (`ssh-keygen -t ed25519 -f $env:USERPROFILE\.ssh\satlantas_backup -N '""'`), lalu pasang kunci publiknya di server:
+  `Get-Content $env:USERPROFILE\.ssh\satlantas_backup.pub | ssh USER@SERVER "mkdir -p ~/.ssh && chmod 700 ~/.ssh && cat >> ~/.ssh/authorized_keys && chmod 600 ~/.ssh/authorized_keys"`.
+  Alamat dan user server tidak ada di skrip: isi sekali dengan `setx LILIN_SERVER "alamat"` dan `setx LILIN_USER "user"`, lalu buka PowerShell baru.
+  Kunci ini tanpa passphrase (supaya bisa dijadwalkan): enkripsi disk laptop (BitLocker) dan jangan salin kuncinya ke mana pun.
 - Jadwalkan reboot untuk pembaruan kernel; semua kontainer menyala sendiri (`restart: unless-stopped`).
 
 ## 9. Memperbarui aplikasi
