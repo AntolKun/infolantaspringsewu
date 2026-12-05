@@ -5,6 +5,12 @@ const PHOTON = process.env.PHOTON_URL ?? 'https://photon.komoot.io'
 export const PHOTON_URL = PHOTON
 const BBOX = '103.4,-6.4,106.2,-3.4' // Lampung + margin, sama dengan wilayah layanan rute
 
+/** Bentuk baku kata pencarian untuk dicatat (huruf kecil, spasi tunggal); null bila terlalu pendek. */
+export function missKey(q) {
+  const k = String(q ?? '').toLowerCase().replace(/\s+/g, ' ').trim()
+  return k.length >= 3 && k.length <= 80 ? k : null
+}
+
 /** Ubah satu fitur Photon menjadi { label, sub, lat, lng, kind }, atau null bila tidak berguna. */
 export function toPlace(f) {
   const p = f?.properties ?? {}

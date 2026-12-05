@@ -47,6 +47,8 @@ export type MonitorComponent = {
 }
 export type MonitorData = { now: string; overall: Health; components: MonitorComponent[] }
 
+export type SearchMiss = { q: string; hits: number; first_at: string; last_at: string }
+
 export type Status = 'lancar' | 'padat' | 'macet' | 'tutup'
 export type Line = [number, number][] // [[lat, lng], ...]
 export type Alt = { id: number; name: string; description: string; geometry: Line; active: boolean }
@@ -113,6 +115,8 @@ export const api = {
   removeImage: (id: number) => req(`/api/images/${id}`, { method: 'DELETE' }),
 
   monitor: () => req<MonitorData>('/api/monitor'),
+  searchMisses: () => req<SearchMiss[]>('/api/search-misses'),
+  clearSearchMisses: (q?: string) => req(`/api/search-misses${q ? `?q=${encodeURIComponent(q)}` : ''}`, { method: 'DELETE' }),
   backups: () => req<BackupItem[]>('/api/backups'),
   createBackup: () => req<BackupItem>('/api/backups', { method: 'POST' }),
   removeBackup: (name: string) => req(`/api/backups/${name}`, { method: 'DELETE' }),

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
-import { Activity, ChevronRight, DatabaseBackup, KeyRound, LayoutDashboard, LogOut, MapPin, MapPinned, Menu, Route, Settings, Tags, TrafficCone, type LucideIcon } from 'lucide-react'
+import { Activity, ChevronRight, DatabaseBackup, KeyRound, LayoutDashboard, LogOut, MapPin, MapPinned, Menu, Route, SearchX, Settings, Tags, TrafficCone, type LucideIcon } from 'lucide-react'
 import { useAuth } from './auth'
 
 type NavItem = { to: string; label: string; icon: LucideIcon; end?: boolean }
@@ -15,7 +15,13 @@ const NAV: { group: string; items: NavItem[] }[] = [
       { to: '/koridor', label: 'Koridor & Alternatif', icon: Route },
     ],
   },
-  { group: 'Operasional', items: [{ to: '/status', label: 'Status Jalan', icon: TrafficCone }] },
+  {
+    group: 'Operasional',
+    items: [
+      { to: '/status', label: 'Status Jalan', icon: TrafficCone },
+      { to: '/pencarian-gagal', label: 'Pencarian Gagal', icon: SearchX },
+    ],
+  },
   {
     group: 'Sistem',
     items: [
@@ -32,6 +38,7 @@ const TITLES: Record<string, string> = {
   '/kategori': 'Kategori',
   '/koridor': 'Koridor & Alternatif',
   '/status': 'Status Jalan',
+  '/pencarian-gagal': 'Pencarian Gagal',
   '/pemantauan': 'Pemantauan',
   '/backup': 'Backup',
   '/pengaturan': 'Pengaturan',

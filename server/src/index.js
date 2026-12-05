@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url'
 import { pool, migrate } from './db.js'
 import { parseMarker, parseCategory, parseSettings, parseRoute, parseCorridor, parseAlt, parseStatus } from './validate.js'
 import { route, routeAlong, RouteError, VALHALLA_URL } from './routing.js'
-import { searchPlaces, PHOTON_URL } from './search.js'
+import { searchPlaces, missKey, PHOTON_URL } from './search.js'
 import { createBackupService, startBackupSchedule, BackupError } from './backup.js'
 import { createMonitor } from './monitor.js'
 import { clientIp } from './net.js'
@@ -236,7 +236,34 @@ app.get('/api/search', async (c) => {
     degraded = true // layanan tempat gagal: marker tetap ditampilkan
     console.error('pencarian tempat gagal:', e.message)
   }
+  // Tidak ada hasil sama sekali (dan sumbernya sehat): catat supaya admin tahu apa yang dicari orang tapi tidak ada.
+  const miss = missKey(q)
+  if (miss && !degraded && !markers.length && !places.length) {
+    // Pengetikan memicu awalan ("kat", "kate", ...): buang awalan yang baru saja tercatat dan sudah tergantikan oleh kata ini.
+    await pool.query(`DELETE FROM search_misses WHERE $1 LIKE q || '%' AND q <> $1 AND last_at > now() - interval '2 minutes'`, [miss]).catch(() => {})
+    await pool
+      .query(
+        `INSERT INTO search_misses (q) VALUES ($1)
+         ON CONFLICT (q) DO UPDATE SET hits = search_misses.hits + 1, last_at = now()`,
+        [miss],
+      )
+      .catch((e) => console.error('catat pencarian gagal:', e.message))
+  }
   return c.json({ results: [...markers, ...places], degraded })
+})
+
+app.get('/api/search-misses', async (c) =>
+  (await need(c)) ??
+  c.json((await pool.query('SELECT q, hits, first_at, last_at FROM search_misses ORDER BY hits DESC, last_at DESC LIMIT 200')).rows),
+)
+
+app.delete('/api/search-misses', async (c) => {
+  const denied = await need(c)
+  if (denied) return denied
+  const q = c.req.query('q')
+  if (q) await pool.query('DELETE FROM search_misses WHERE q = $1', [q])
+  else await pool.query('DELETE FROM search_misses')
+  return c.json({ ok: true })
 })
 
 // --- Pengaturan ---

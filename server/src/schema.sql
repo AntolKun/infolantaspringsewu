@@ -63,6 +63,14 @@ CREATE TABLE IF NOT EXISTS checks (
 );
 CREATE INDEX IF NOT EXISTS checks_component_at ON checks (component, at DESC);
 
+-- Kata pencarian yang tidak menghasilkan apa pun (dari aplikasi user). Dipakai admin untuk tahu tempat apa yang perlu ditambah.
+CREATE TABLE IF NOT EXISTS search_misses (
+  q text PRIMARY KEY,
+  hits int NOT NULL DEFAULT 1,
+  first_at timestamptz NOT NULL DEFAULT now(),
+  last_at timestamptz NOT NULL DEFAULT now()
+);
+
 CREATE TABLE IF NOT EXISTS users (
   id serial PRIMARY KEY,
   username text NOT NULL UNIQUE,

@@ -11,6 +11,7 @@ import Corridors from './pages/Corridors'
 import StatusJalan from './pages/StatusJalan'
 import Monitor from './pages/Monitor'
 import Backup from './pages/Backup'
+import SearchMisses from './pages/SearchMisses'
 
 function Protected() {
   const { user, loading } = useAuth()
@@ -29,6 +30,7 @@ export default function App() {
         <Route path="kategori" element={<Categories />} />
         <Route path="koridor" element={<Corridors />} />
         <Route path="status" element={<StatusJalan />} />
+        <Route path="pencarian-gagal" element={<SearchMisses />} />
         <Route path="pemantauan" element={<Monitor />} />
         <Route path="backup" element={<Backup />} />
         <Route path="pengaturan" element={<SettingsPage />} />

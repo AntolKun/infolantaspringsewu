@@ -1,6 +1,13 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { dedupe, toPlace } from './search.js'
+import { dedupe, missKey, toPlace } from './search.js'
+
+test('missKey: dibakukan, dan yang terlalu pendek diabaikan', () => {
+  assert.equal(missKey('  Katedral   Kristus RAJA '), 'katedral kristus raja')
+  assert.equal(missKey('ab'), null)
+  assert.equal(missKey('x'.repeat(81)), null)
+  assert.equal(missKey(undefined), null)
+})
 
 const feature = (props, coords = [104.97, -5.36]) => ({ properties: props, geometry: { coordinates: coords } })
 
