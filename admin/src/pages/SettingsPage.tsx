@@ -113,6 +113,23 @@ function MapSettings() {
           </div>
         </div>
 
+        <div>
+          <label className="label">Lapisan lalu lintas (uji coba)</label>
+          <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-dashed border-gray-300 p-4 hover:bg-gray-100">
+            <input type="checkbox" className="mt-1 accent-primary" checked={f.traffic_layer === 'on'}
+              onChange={(e) => set('traffic_layer', e.target.checked ? 'on' : 'off')} />
+            <span>
+              <span className="block text-sm font-semibold text-gray-900">Tampilkan warna lalu lintas di peta pengguna</span>
+              <span className="mt-0.5 block text-xs text-gray-600">
+                Garis hijau/kuning/merah dari TomTom di atas peta, untuk dibandingkan dengan Google Maps. Matikan bila tidak sedang menguji.
+              </span>
+            </span>
+          </label>
+          {f.traffic_layer === 'on' && !settings.traffic_ready && (
+            <p className="hint text-danger">Server belum punya key TomTom (TOMTOM_KEY), jadi lapisan ini belum tampil.</p>
+          )}
+        </div>
+
         <Alert msg={msg} />
       </div>
       <div className="flex justify-end border-t border-gray-200 px-6 py-4">

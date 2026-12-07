@@ -26,6 +26,8 @@ export type Settings = {
   center_lat: number
   center_lng: number
   zoom: number
+  traffic_layer: 'on' | 'off'
+  traffic_ready?: boolean // hanya dari server: key TomTom terpasang
 }
 export type User = { id: number; username: string; name: string }
 

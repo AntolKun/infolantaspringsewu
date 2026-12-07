@@ -11,6 +11,7 @@ import { searchPlaces, missKey, PHOTON_URL } from './search.js'
 import { createBackupService, startBackupSchedule, BackupError } from './backup.js'
 import { createMonitor } from './monitor.js'
 import { clientIp } from './net.js'
+import { parseTile, createTrafficTiles } from './traffic.js'
 import { currentUser, startSession, endSession, ensureAdmin, hashPassword, verifyPassword } from './auth.js'
 
 const UPLOADS = new URL('../uploads/', import.meta.url)
@@ -272,8 +273,35 @@ const getSettings = async () => {
   return {
     map_provider: s.map_provider, basemap: s.basemap, google_maps_key: s.google_maps_key, tile_url: s.tile_url,
     center_lat: Number(s.center_lat), center_lng: Number(s.center_lng), zoom: Number(s.zoom),
+    traffic_layer: s.traffic_layer === 'on' ? 'on' : 'off',
+    traffic_ready: !!TOMTOM_KEY, // server punya key TomTom (key-nya sendiri tidak pernah dikirim)
   }
 }
+
+// --- Lapisan lalu lintas (tile aliran TomTom, lewat server kita) ---
+const TOMTOM_KEY = process.env.TOMTOM_KEY || ''
+const trafficTiles = TOMTOM_KEY ? createTrafficTiles({ key: TOMTOM_KEY }) : null
+let trafficOn = { at: 0, v: false }
+const isTrafficOn = async () => {
+  if (Date.now() - trafficOn.at > 10_000) {
+    const { rows } = await pool.query("SELECT value FROM settings WHERE key = 'traffic_layer'")
+    trafficOn = { at: Date.now(), v: rows[0]?.value === 'on' }
+  }
+  return trafficOn.v
+}
+
+app.get('/api/traffic/:z/:x/:y', async (c) => {
+  const t = parseTile(c.req.param('z'), c.req.param('x'), c.req.param('y').replace(/\.png$/, ''))
+  if (!t) return c.body(null, 400)
+  if (!trafficTiles || !(await isTrafficOn())) return c.body(null, 404)
+  try {
+    const png = await trafficTiles.get(t)
+    return c.body(png, 200, { 'Content-Type': 'image/png', 'Cache-Control': 'public, max-age=60' })
+  } catch (e) {
+    console.error('traffic tile:', e.message)
+    return c.body(null, 502)
+  }
+})
 
 app.get('/api/settings', async (c) => c.json(await getSettings()))
 
@@ -282,6 +310,7 @@ app.put('/api/settings', async (c) => {
   if (error) return c.json({ error }, 400)
   for (const [k, v] of Object.entries(value))
     await pool.query('INSERT INTO settings (key, value) VALUES ($1, $2) ON CONFLICT (key) DO UPDATE SET value = $2', [k, String(v)])
+  trafficOn.at = 0 // pakai nilai baru segera
   return c.json(await getSettings())
 })
 

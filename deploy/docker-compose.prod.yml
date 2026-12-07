@@ -55,6 +55,7 @@ services:
       DATABASE_URL: postgres://satlantas:${DB_PASSWORD}@db:5432/satlantas
       VALHALLA_URL: http://valhalla:8002
       PHOTON_URL: ${PHOTON_URL:-https://photon.komoot.io}
+      TOMTOM_KEY: ${TOMTOM_KEY:-}
       JWT_SECRET: ${JWT_SECRET:?isi JWT_SECRET di deploy/.env}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:?isi ADMIN_PASSWORD di deploy/.env}
       COOKIE_SECURE: ${COOKIE_SECURE:-1}

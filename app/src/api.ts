@@ -23,6 +23,8 @@ export type Settings = {
   center_lat: number
   center_lng: number
   zoom: number
+  traffic_layer?: 'on' | 'off'
+  traffic_ready?: boolean
 }
 
 async function req<T>(url: string, init?: RequestInit): Promise<T> {

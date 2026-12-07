@@ -101,5 +101,6 @@ INSERT INTO settings (key, value) VALUES
   ('tile_url',        'https://tile.openstreetmap.org/{z}/{x}/{y}.png'),
   ('center_lat',      '-5.3585'),
   ('center_lng',      '104.974'),
-  ('zoom',            '13')
+  ('zoom',            '13'),
+  ('traffic_layer',   'off')
 ON CONFLICT (key) DO NOTHING;

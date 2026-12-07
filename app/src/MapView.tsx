@@ -81,6 +81,9 @@ export default function MapView({ settings: s, markers, selected, pos, follow, f
       {...(local && { maxBounds: LOCAL_BOUNDS, minZoom: 8 })}
     >
       {local ? <VectorBasemap /> : <TileLayer url={s.tile_url} attribution="&copy; OpenStreetMap" maxZoom={19} />}
+      {s.traffic_layer === 'on' && s.traffic_ready && (
+        <TileLayer url="/api/traffic/{z}/{x}/{y}.png" opacity={0.85} zIndex={10} maxZoom={19} maxNativeZoom={18} attribution="Lalu lintas &copy; TomTom" />
+      )}
       <Controller pos={pos} follow={follow} onUserDrag={onUserDrag} fly={fly} fit={fit} onClick={onMapClick} onLongPress={onLongPress} />
 
       {corridors.map((c) => (
