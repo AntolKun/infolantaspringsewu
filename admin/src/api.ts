@@ -27,6 +27,7 @@ export type Settings = {
   center_lng: number
   zoom: number
   traffic_layer: 'on' | 'off'
+  traffic_auto: 'on' | 'off'
   traffic_ready?: boolean // hanya dari server: key TomTom terpasang
 }
 export type User = { id: number; username: string; name: string }
@@ -53,7 +54,13 @@ export type SearchMiss = { q: string; hits: number; first_at: string; last_at: s
 
 export type Status = 'lancar' | 'padat' | 'macet' | 'tutup'
 export type Line = [number, number][] // [[lat, lng], ...]
-export type Alt = { id: number; name: string; description: string; geometry: Line; active: boolean }
+// Asal status yang tampil: manual (petugas), otomatis (data lalu lintas), belum (otomatis menyala tapi belum ada data segar), bawaan (otomatis mati).
+export type Source = 'manual' | 'otomatis' | 'belum' | 'bawaan'
+export type Alt = {
+  id: number; name: string; description: string; geometry: Line; active: boolean
+  status: Status; status_note: string; status_until: string | null; status_updated_at: string; status_updated_by: string; source: Source
+}
+export type TrafficAuto = { enabled: boolean; lastRun?: string | null; lastCalls?: number; today?: number; dailyCap?: number; nextInMs?: number; lastError?: string }
 export type Corridor = {
   id: number
   name: string
@@ -65,6 +72,7 @@ export type Corridor = {
   status_until: string | null
   status_updated_at: string
   status_updated_by: string
+  source: Source
   alts: Alt[]
 }
 export type CorridorInput = { name: string; description: string; geometry: Line; active: boolean }
@@ -136,6 +144,9 @@ export const api = {
   removeCorridor: (id: number) => req(`/api/corridors/${id}`, { method: 'DELETE' }),
   setStatus: (id: number, b: { status: Status; note: string; hours: number | null }) =>
     req<Corridor>(`/api/corridors/${id}/status`, json('PUT', b)),
+  setAltStatus: (id: number, b: { status: Status; note: string; hours: number | null }) =>
+    req<Corridor>(`/api/alts/${id}/status`, json('PUT', b)),
+  trafficAuto: () => req<TrafficAuto>('/api/traffic-auto'),
   addAlt: (corridorId: number, b: CorridorInput) => req<Corridor>(`/api/corridors/${corridorId}/alts`, json('POST', b)),
   updateAlt: (id: number, b: CorridorInput) => req<Corridor>(`/api/alts/${id}`, json('PUT', b)),
   removeAlt: (id: number) => req<Corridor>(`/api/alts/${id}`, { method: 'DELETE' }),

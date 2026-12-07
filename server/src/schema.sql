@@ -52,6 +52,21 @@ CREATE TABLE IF NOT EXISTS alt_routes (
   created_at timestamptz NOT NULL DEFAULT now()
 );
 
+-- Status otomatis dari data lalu lintas (TomTom). Status manual di kolom `status` tetap menang bila masih berlaku.
+ALTER TABLE corridors ADD COLUMN IF NOT EXISTS auto_status text CHECK (auto_status IN ('lancar', 'padat', 'macet', 'tutup'));
+ALTER TABLE corridors ADD COLUMN IF NOT EXISTS auto_ratio real;
+ALTER TABLE corridors ADD COLUMN IF NOT EXISTS auto_at timestamptz;
+
+-- Jalur alternatif juga punya status (manual + otomatis), supaya tidak menawarkan jalur yang ikut macet.
+ALTER TABLE alt_routes ADD COLUMN IF NOT EXISTS status text NOT NULL DEFAULT 'lancar' CHECK (status IN ('lancar', 'padat', 'macet', 'tutup'));
+ALTER TABLE alt_routes ADD COLUMN IF NOT EXISTS status_note text NOT NULL DEFAULT '';
+ALTER TABLE alt_routes ADD COLUMN IF NOT EXISTS status_until timestamptz;
+ALTER TABLE alt_routes ADD COLUMN IF NOT EXISTS status_updated_at timestamptz NOT NULL DEFAULT now();
+ALTER TABLE alt_routes ADD COLUMN IF NOT EXISTS status_updated_by text NOT NULL DEFAULT '';
+ALTER TABLE alt_routes ADD COLUMN IF NOT EXISTS auto_status text CHECK (auto_status IN ('lancar', 'padat', 'macet', 'tutup'));
+ALTER TABLE alt_routes ADD COLUMN IF NOT EXISTS auto_ratio real;
+ALTER TABLE alt_routes ADD COLUMN IF NOT EXISTS auto_at timestamptz;
+
 -- Riwayat pemeriksaan kesehatan layanan (dipakai halaman Pemantauan). Dihapus otomatis setelah 14 hari.
 CREATE TABLE IF NOT EXISTS checks (
   id bigserial PRIMARY KEY,
@@ -102,5 +117,6 @@ INSERT INTO settings (key, value) VALUES
   ('center_lat',      '-5.3585'),
   ('center_lng',      '104.974'),
   ('zoom',            '13'),
-  ('traffic_layer',   'off')
+  ('traffic_layer',   'off'),
+  ('traffic_auto',    'off')
 ON CONFLICT (key) DO NOTHING;

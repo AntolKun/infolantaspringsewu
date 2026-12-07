@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { CircleCheck, Clock, Construction, Octagon, TrafficCone } from 'lucide-react'
-import { api, type Corridor, type Status } from '../api'
+import { api, type Alt, type Corridor, type Source, type Status, type TrafficAuto } from '../api'
 import { STATUS_COLOR } from '../CorridorMap'
 import { Page } from '../Layout'
 
@@ -14,6 +14,50 @@ const LABEL: Record<Status, string> = { lancar: 'Lancar', padat: 'Padat', macet:
 const HOURS = [{ v: '1', t: '1 jam' }, { v: '3', t: '3 jam' }, { v: '6', t: '6 jam' }, { v: '12', t: '12 jam' }, { v: '', t: 'Sampai diubah' }]
 
 const time = (iso: string) => new Date(iso).toLocaleString('id-ID', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
+
+const BADGE: Record<Status, string> = { lancar: 'badge-success', padat: 'badge-warning', macet: 'badge-danger', tutup: 'badge-gray' }
+const GRAY = '#9aa0a6'
+// Status "lancar" tanpa data segar (otomatis menyala) bukan berarti lancar; tampilkan sebagai belum dipantau.
+const unknown = (x: { source: Source }) => x.source === 'belum'
+const barColor = (x: { status: Status; source: Source }) => (unknown(x) ? GRAY : STATUS_COLOR[x.status])
+
+function StatusBadge({ x }: { x: { status: Status; source: Source } }) {
+  if (unknown(x)) return <span className="badge badge-gray shrink-0">Belum dipantau</span>
+  return (
+    <span className="flex shrink-0 items-center gap-1.5">
+      {x.source === 'otomatis' && <span className="text-[10px] font-medium tracking-wide text-gray-500 uppercase">otomatis</span>}
+      {x.source === 'manual' && <span className="text-[10px] font-medium tracking-wide text-gray-500 uppercase">manual</span>}
+      <span className={`badge ${BADGE[x.status]}`}>{LABEL[x.status]}</span>
+    </span>
+  )
+}
+
+// Jalur alternatif: lihat statusnya dan (bila petugas tahu) tandai manual supaya tidak ditawarkan ke pengguna.
+function AltRow({ a, onSaved }: { a: Alt; onSaved: (c: Corridor) => void }) {
+  const [busy, setBusy] = useState(false)
+  async function pick(s: Status) {
+    setBusy(true)
+    try { onSaved(await api.setAltStatus(a.id, { status: s, note: '', hours: s === 'lancar' ? null : 6 })) } finally { setBusy(false) }
+  }
+  return (
+    <div className="flex items-center justify-between gap-3 rounded-lg bg-gray-100 px-3 py-2">
+      <div className="min-w-0">
+        <span className="block truncate text-sm font-medium text-gray-900">{a.name}</span>
+        {a.source !== 'bawaan' && a.status_note && a.status !== 'lancar' && <span className="block text-xs text-gray-600">{a.status_note}</span>}
+      </div>
+      <div className="flex shrink-0 items-center gap-2">
+        <StatusBadge x={a} />
+        <select disabled={busy} value="" onChange={(e) => e.target.value && pick(e.target.value as Status)} className="input h-8 w-28 py-0 text-xs" aria-label="Tandai manual 6 jam">
+          <option value="">Tandai…</option>
+          <option value="padat">Padat (6 jam)</option>
+          <option value="macet">Macet (6 jam)</option>
+          <option value="tutup">Tutup (6 jam)</option>
+          <option value="lancar">Lepas manual</option>
+        </select>
+      </div>
+    </div>
+  )
+}
 
 function Card({ c, onSaved }: { c: Corridor; onSaved: (c: Corridor) => void }) {
   const [pending, setPending] = useState<Status | null>(null)
@@ -45,24 +89,34 @@ function Card({ c, onSaved }: { c: Corridor; onSaved: (c: Corridor) => void }) {
 
   return (
     <section className="card overflow-hidden">
-      <div className="h-1.5" style={{ background: STATUS_COLOR[c.status] }} />
+      <div className="h-1.5" style={{ background: barColor(c) }} />
       <div className="card-body space-y-4">
         <div>
           <div className="flex items-start justify-between gap-3">
             <h2 className="text-base font-semibold text-gray-900">{c.name}</h2>
-            <span className={`badge shrink-0 ${c.status === 'lancar' ? 'badge-success' : c.status === 'padat' ? 'badge-warning' : c.status === 'macet' ? 'badge-danger' : 'badge-gray'}`}>{LABEL[c.status]}</span>
+            <StatusBadge x={c} />
           </div>
           {c.status !== 'lancar' && (
             <div className="mt-2 space-y-1 text-sm text-gray-700">
               {c.status_note && <p>{c.status_note}</p>}
-              <p className="flex items-center gap-1.5 text-xs text-gray-500">
-                <Clock size={12} /> Diubah {time(c.status_updated_at)}{c.status_updated_by ? ` oleh ${c.status_updated_by}` : ''}
-                {c.status_until ? ` · berlaku sampai ${time(c.status_until)}` : ' · sampai diubah'}
-              </p>
+              {c.source === 'manual' && (
+                <p className="flex items-center gap-1.5 text-xs text-gray-500">
+                  <Clock size={12} /> Diubah {time(c.status_updated_at)}{c.status_updated_by ? ` oleh ${c.status_updated_by}` : ''}
+                  {c.status_until ? ` · berlaku sampai ${time(c.status_until)}` : ' · sampai diubah'}
+                </p>
+              )}
             </div>
           )}
+          {unknown(c) && <p className="mt-2 text-xs text-gray-500">Belum ada data lalu lintas yang segar untuk ruas ini. Tandai manual bila perlu.</p>}
           {!c.alts.length && c.status !== 'lancar' && <p className="mt-2 text-xs text-warning-text">Koridor ini belum punya jalur alternatif.</p>}
         </div>
+
+        {c.alts.length > 0 && (
+          <div className="space-y-2">
+            <div className="text-xs font-semibold tracking-wide text-gray-500 uppercase">Jalur alternatif</div>
+            {c.alts.map((a) => <AltRow key={a.id} a={a} onSaved={onSaved} />)}
+          </div>
+        )}
 
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
           {OPTIONS.map((o) => {
@@ -107,9 +161,13 @@ export default function StatusJalan() {
   const [list, setList] = useState<Corridor[]>([])
   const [error, setError] = useState('')
   const [loaded, setLoaded] = useState(false)
+  const [auto, setAuto] = useState<TrafficAuto | null>(null)
 
   const load = useCallback(
-    () => api.corridors().then((l) => { setList(l); setLoaded(true) }).catch((e) => setError(e.message)),
+    () => {
+      api.trafficAuto().then(setAuto).catch(() => {})
+      return api.corridors().then((l) => { setList(l); setLoaded(true) }).catch((e) => setError(e.message))
+    },
     [],
   )
   useEffect(() => {
@@ -124,6 +182,14 @@ export default function StatusJalan() {
   return (
     <Page title="Status Jalan" subtitle={loaded ? `${problem} dari ${active.length} ruas sedang tidak lancar` : 'Memuat…'}>
       {error && <p className="mb-4 rounded-md bg-danger-light p-3 text-sm text-danger">Gagal memuat: {error}</p>}
+      {auto && (
+        <p className={`mb-4 rounded-md p-3 text-xs ${auto.enabled ? 'bg-success-light text-success-text' : 'bg-gray-100 text-gray-600'}`}>
+          {auto.enabled
+            ? `Status otomatis (TomTom) aktif · pembaruan terakhir ${auto.lastRun ? time(auto.lastRun) : 'belum ada'} · ${auto.today ?? 0}/${auto.dailyCap ?? '?'} panggilan hari ini`
+            : 'Status otomatis mati: semua status diisi petugas. Nyalakan di Pengaturan.'}
+          {auto.lastError ? ` · galat terakhir: ${auto.lastError}` : ''}
+        </p>
+      )}
       {loaded && !active.length && (
         <p className="card p-6 text-center text-sm text-gray-500">Belum ada koridor aktif. Tambahkan dulu di menu Koridor.</p>
       )}

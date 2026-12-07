@@ -2,8 +2,19 @@ import { distance, type LL } from './geofence.ts'
 import { snap, type Prepared } from './route.ts'
 
 export type Status = 'lancar' | 'padat' | 'macet' | 'tutup'
-export type Alt = { id: number; name: string; description: string; geometry: [number, number][] }
+// Asal status: manual (petugas), otomatis (data lalu lintas), belum (belum ada data segar), bawaan (otomatis mati).
+export type Source = 'manual' | 'otomatis' | 'belum' | 'bawaan'
+export type Alt = {
+  id: number
+  name: string
+  description: string
+  geometry: [number, number][]
+  status: Status
+  status_note: string
+  source: Source
+}
 export type Corridor = {
+  source: Source
   id: number
   name: string
   description: string
@@ -85,7 +96,9 @@ export type Offer = { corridor: Corridor; alt: Alt; forward: boolean; toEntry: n
 export function offerFor(list: Overlap[], along: number, speed: number, answered: Set<number>): Offer | null {
   const lead = Math.max(500, speed * 30)
   for (const o of list) {
-    const alt = o.corridor.alts[0]
+    // Alternatif tetap ditawarkan walau ikut padat/macet: tujuannya mengalihkan arus supaya jalur utama tidak makin macet.
+    // Hanya yang ditutup yang dilewati, karena tidak bisa dilalui.
+    const alt = o.corridor.alts.find((a) => a.status !== 'tutup')
     if (!alt || !BLOCKING.includes(o.corridor.status) || answered.has(o.corridor.id)) continue
     const toEntry = o.enter - along
     if (toEntry > 0 && toEntry <= lead) return { corridor: o.corridor, alt, forward: o.forward, toEntry }
@@ -94,3 +107,6 @@ export function offerFor(list: Overlap[], along: number, speed: number, answered
 }
 
 export const STATUS_LABEL: Record<Status, string> = { lancar: 'lancar', padat: 'padat', macet: 'macet', tutup: 'ditutup' }
+
+/** "Lancar" tanpa data segar bukan berarti lancar: tampilkan sebagai belum dipantau. */
+export const isUnknown = (x: { source: Source }) => x.source === 'belum'

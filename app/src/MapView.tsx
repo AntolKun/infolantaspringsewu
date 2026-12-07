@@ -3,7 +3,7 @@ import L from 'leaflet'
 import { MapContainer, TileLayer, Marker as LMarker, Circle, Polyline, useMap, useMapEvents } from 'react-leaflet'
 import type { Marker, Settings } from './api'
 import type { Fix } from './useNavigation'
-import type { Corridor } from './corridor'
+import { isUnknown, type Corridor } from './corridor'
 import { STATUS_COLOR } from './CorridorSheet'
 import VectorBasemap, { LOCAL_BOUNDS } from './VectorBasemap'
 
@@ -89,7 +89,7 @@ export default function MapView({ settings: s, markers, selected, pos, follow, f
       {corridors.map((c) => (
         <Fragment key={c.id}>
           <Polyline positions={c.geometry} interactive={false}
-            pathOptions={{ color: STATUS_COLOR[c.status], weight: c.status === 'lancar' ? 4 : 7, opacity: c.status === 'lancar' ? 0.6 : 0.9, lineCap: 'round', lineJoin: 'round', dashArray: c.status === 'tutup' ? '2 10' : undefined }} />
+            pathOptions={{ color: isUnknown(c) ? '#9aa0a6' : STATUS_COLOR[c.status], weight: c.status === 'lancar' ? 4 : 7, opacity: c.status === 'lancar' ? 0.6 : 0.9, lineCap: 'round', lineJoin: 'round', dashArray: c.status === 'tutup' ? '2 10' : isUnknown(c) ? '6 8' : undefined }} />
           {/* garis transparan yang lebih tebal agar mudah diketuk jari */}
           <Polyline positions={c.geometry} pathOptions={{ color: '#000', weight: 22, opacity: 0.001 }} eventHandlers={{ click: () => onCorridor(c) }} />
         </Fragment>

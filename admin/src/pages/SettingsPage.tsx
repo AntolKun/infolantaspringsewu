@@ -130,6 +130,24 @@ function MapSettings() {
           )}
         </div>
 
+        <div>
+          <label className="label">Status jalan otomatis (TomTom)</label>
+          <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-dashed border-gray-300 p-4 hover:bg-gray-100">
+            <input type="checkbox" className="mt-1 accent-primary" checked={f.traffic_auto === 'on'}
+              onChange={(e) => set('traffic_auto', e.target.checked ? 'on' : 'off')} />
+            <span>
+              <span className="block text-sm font-semibold text-gray-900">Isi status padat/macet koridor dan jalur alternatif secara otomatis</span>
+              <span className="mt-0.5 block text-xs text-gray-600">
+                Server membaca kecepatan TomTom di beberapa titik tiap koridor (±tiap 10 menit). Status manual yang masih berlaku selalu menang.
+                Ruas tanpa data segar ditampilkan "belum dipantau", bukan "lancar". Penutupan jalan tetap perlu ditandai petugas.
+              </span>
+            </span>
+          </label>
+          {f.traffic_auto === 'on' && !settings.traffic_ready && (
+            <p className="hint text-danger">Server belum punya key TomTom (TOMTOM_KEY), jadi status otomatis belum jalan.</p>
+          )}
+        </div>
+
         <Alert msg={msg} />
       </div>
       <div className="flex justify-end border-t border-gray-200 px-6 py-4">

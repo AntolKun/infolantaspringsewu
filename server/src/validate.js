@@ -102,8 +102,10 @@ export function parseSettings(b) {
   const center_lng = Number(b.center_lng)
   const zoom = Number(b.zoom)
   const traffic_layer = b.traffic_layer === undefined ? 'off' : str(b.traffic_layer)
+  const traffic_auto = b.traffic_auto === undefined ? 'off' : str(b.traffic_auto)
 
   if (!['on', 'off'].includes(traffic_layer)) return { error: 'Pengaturan lapisan lalu lintas tidak valid' }
+  if (!['on', 'off'].includes(traffic_auto)) return { error: 'Pengaturan status otomatis tidak valid' }
   if (!['leaflet', 'google'].includes(map_provider)) return { error: 'Provider peta tidak valid' }
   if (!['local', 'raster'].includes(basemap)) return { error: 'Sumber peta tidak valid' }
   if (google_maps_key && !/^[A-Za-z0-9_-]{10,200}$/.test(google_maps_key)) return { error: 'Format API key Google tidak valid' }
@@ -113,5 +115,5 @@ export function parseSettings(b) {
   if (!inRange(center_lat, center_lng)) return { error: 'Koordinat pusat peta tidak valid' }
   if (!Number.isInteger(zoom) || zoom < 5 || zoom > 18) return { error: 'Zoom harus 5–18' }
 
-  return { value: { map_provider, basemap, google_maps_key, tile_url, center_lat, center_lng, zoom, traffic_layer } }
+  return { value: { map_provider, basemap, google_maps_key, tile_url, center_lat, center_lng, zoom, traffic_layer, traffic_auto } }
 }

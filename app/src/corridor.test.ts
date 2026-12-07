@@ -9,8 +9,8 @@ const route = (g: [number, number][]) => prepare({ distance: 2200, duration: 200
 
 const corridor: Corridor = {
   id: 1, name: 'Jl. Utama', description: '', geometry: line(0.005, 0.015), status: 'macet', status_note: '',
-  status_until: null, status_updated_at: '', status_updated_by: '',
-  alts: [{ id: 1, name: 'Lewat selatan', description: '', geometry: [[0, 0.005], [0.003, 0.01], [0, 0.015]] }],
+  status_until: null, status_updated_at: '', status_updated_by: '', source: 'manual',
+  alts: [{ id: 1, name: 'Lewat selatan', description: '', geometry: [[0, 0.005], [0.003, 0.01], [0, 0.015]], status: 'lancar', status_note: '', source: 'belum' }],
 }
 
 test('sample: jarak antar titik ±50 m dan ujung-ujungnya ikut', () => {
@@ -62,4 +62,17 @@ test('offerFor: hanya saat koridor macet/tutup, belum ditanya, dan sudah dekat',
   assert.equal(offerFor([padat], 100, 10, none), null) // padat tidak memicu tawaran
   const tanpaAlt = { ...o, corridor: { ...corridor, alts: [] } }
   assert.equal(offerFor([tanpaAlt], 100, 10, none), null)
+})
+
+test('offerFor: alternatif tetap ditawarkan walau belum dipantau atau ikut macet, kecuali ditutup', () => {
+  const o = overlapWith(route(line(0, 0.02)), corridor)!
+  const none = new Set<number>()
+  const alt = corridor.alts[0]
+  const withAlt = (a: Partial<typeof alt>) => ({ ...o, corridor: { ...corridor, alts: [{ ...alt, ...a }] } })
+  assert.ok(offerFor([withAlt({ source: 'belum' })], 100, 10, none)) // belum dipantau: tetap
+  assert.ok(offerFor([withAlt({ status: 'macet', source: 'manual' })], 100, 10, none)) // ikut macet: tetap, demi pengalihan arus
+  assert.equal(offerFor([withAlt({ status: 'tutup', source: 'manual' })], 100, 10, none), null) // ditutup: tidak bisa dilalui
+  // dua alternatif: yang ditutup dilewati, yang berikutnya dipakai
+  const dua = { ...o, corridor: { ...corridor, alts: [{ ...alt, id: 1, status: 'tutup' as const }, { ...alt, id: 2, name: 'Lewat utara' }] } }
+  assert.equal(offerFor([dua], 100, 10, none)?.alt.name, 'Lewat utara')
 })

@@ -12,6 +12,8 @@ import { createBackupService, startBackupSchedule, BackupError } from './backup.
 import { createMonitor } from './monitor.js'
 import { clientIp } from './net.js'
 import { parseTile, createTrafficTiles } from './traffic.js'
+import { effective } from './status.js'
+import { createTrafficWatch } from './trafficwatch.js'
 import { currentUser, startSession, endSession, ensureAdmin, hashPassword, verifyPassword } from './auth.js'
 
 const UPLOADS = new URL('../uploads/', import.meta.url)
@@ -274,6 +276,7 @@ const getSettings = async () => {
     map_provider: s.map_provider, basemap: s.basemap, google_maps_key: s.google_maps_key, tile_url: s.tile_url,
     center_lat: Number(s.center_lat), center_lng: Number(s.center_lng), zoom: Number(s.zoom),
     traffic_layer: s.traffic_layer === 'on' ? 'on' : 'off',
+    traffic_auto: s.traffic_auto === 'on' ? 'on' : 'off',
     traffic_ready: !!TOMTOM_KEY, // server punya key TomTom (key-nya sendiri tidak pernah dikirim)
   }
 }
@@ -281,14 +284,23 @@ const getSettings = async () => {
 // --- Lapisan lalu lintas (tile aliran TomTom, lewat server kita) ---
 const TOMTOM_KEY = process.env.TOMTOM_KEY || ''
 const trafficTiles = TOMTOM_KEY ? createTrafficTiles({ key: TOMTOM_KEY }) : null
-let trafficOn = { at: 0, v: false }
-const isTrafficOn = async () => {
+const trafficWatch = TOMTOM_KEY ? createTrafficWatch({ pool, key: TOMTOM_KEY }) : null
+let trafficOn = { at: 0, v: false, auto: false }
+const refreshTraffic = async () => {
   if (Date.now() - trafficOn.at > 10_000) {
-    const { rows } = await pool.query("SELECT value FROM settings WHERE key = 'traffic_layer'")
-    trafficOn = { at: Date.now(), v: rows[0]?.value === 'on' }
+    const { rows } = await pool.query("SELECT key, value FROM settings WHERE key IN ('traffic_layer', 'traffic_auto')")
+    const s = Object.fromEntries(rows.map((r) => [r.key, r.value]))
+    trafficOn = { at: Date.now(), v: s.traffic_layer === 'on', auto: s.traffic_auto === 'on' }
   }
-  return trafficOn.v
+  return trafficOn
 }
+const isTrafficOn = async () => (await refreshTraffic()).v
+// Status otomatis hanya berlaku bila dinyalakan di admin DAN server punya key TomTom.
+const isAutoOn = async () => !!TOMTOM_KEY && (await refreshTraffic()).auto
+
+// Ringkasan pemantau untuk admin (butuh login).
+app.get('/api/traffic-auto', async (c) =>
+  (await need(c)) ?? c.json({ enabled: await isAutoOn(), ...(trafficWatch?.stats() ?? {}) }))
 
 app.get('/api/traffic/:z/:x/:y', async (c) => {
   const t = parseTile(c.req.param('z'), c.req.param('x'), c.req.param('y').replace(/\.png$/, ''))
@@ -308,9 +320,11 @@ app.get('/api/settings', async (c) => c.json(await getSettings()))
 app.put('/api/settings', async (c) => {
   const { value, error } = parseSettings(await c.req.json().catch(() => ({})))
   if (error) return c.json({ error }, 400)
+  const wasAuto = (await pool.query("SELECT value FROM settings WHERE key = 'traffic_auto'")).rows[0]?.value === 'on'
   for (const [k, v] of Object.entries(value))
     await pool.query('INSERT INTO settings (key, value) VALUES ($1, $2) ON CONFLICT (key) DO UPDATE SET value = $2', [k, String(v)])
   trafficOn.at = 0 // pakai nilai baru segera
+  if (value.traffic_auto === 'on' && !wasAuto) trafficWatch?.runOnce().catch(() => {}) // baru dinyalakan: langsung isi datanya
   return c.json(await getSettings())
 })
 
@@ -352,23 +366,36 @@ app.delete('/api/categories/:id', async (c) => {
 })
 
 // --- Koridor (ruas rawan macet), jalur alternatif, dan status ---
-// Status yang lewat batas waktunya otomatis dianggap "lancar" supaya ruas tidak terus tertulis macet bila petugas lupa mengubahnya.
+// Status yang tampil ditentukan di status.js: manual yang masih berlaku > otomatis (TomTom) yang segar > belum dipantau.
+// Manual yang lewat batas waktunya otomatis lepas supaya ruas tidak terus tertulis macet bila petugas lupa mengubahnya.
 const CORRIDOR_SQL = `
   SELECT c.id, c.name, c.description, c.geometry, c.active,
-    CASE WHEN c.status <> 'lancar' AND c.status_until IS NOT NULL AND c.status_until < now() THEN 'lancar' ELSE c.status END AS status,
-    CASE WHEN c.status <> 'lancar' AND c.status_until IS NOT NULL AND c.status_until < now() THEN '' ELSE c.status_note END AS status_note,
-    CASE WHEN c.status <> 'lancar' AND c.status_until IS NOT NULL AND c.status_until < now() THEN NULL ELSE c.status_until END AS status_until,
-    c.status_updated_at, c.status_updated_by,
-    COALESCE((SELECT json_agg(json_build_object('id', a.id, 'name', a.name, 'description', a.description, 'geometry', a.geometry, 'active', a.active) ORDER BY a.id)
+    c.status, c.status_note, c.status_until, c.status_updated_at, c.status_updated_by,
+    c.auto_status, c.auto_ratio, c.auto_at,
+    COALESCE((SELECT json_agg(json_build_object('id', a.id, 'name', a.name, 'description', a.description, 'geometry', a.geometry, 'active', a.active,
+                'status', a.status, 'status_note', a.status_note, 'status_until', a.status_until,
+                'status_updated_at', a.status_updated_at, 'status_updated_by', a.status_updated_by,
+                'auto_status', a.auto_status, 'auto_ratio', a.auto_ratio, 'auto_at', a.auto_at) ORDER BY a.id)
               FROM alt_routes a WHERE a.corridor_id = c.id AND (a.active OR $1)), '[]') AS alts
   FROM corridors c`
 
-const getCorridor = async (id) => (await pool.query(`${CORRIDOR_SQL} WHERE c.id = $2`, [true, id])).rows[0]
+// Membuang kolom mentah otomatis dan menggantinya dengan status akhir + sumbernya.
+function shape(row, autoOn) {
+  const strip = ({ auto_status, auto_ratio, auto_at, ...r }) => r // eslint-disable-line no-unused-vars
+  const view = (r) => ({ ...strip(r), ...effective(r, { autoOn }) })
+  return { ...view(row), alts: row.alts.map(view) }
+}
+
+const getCorridor = async (id) => {
+  const row = (await pool.query(`${CORRIDOR_SQL} WHERE c.id = $2`, [true, id])).rows[0]
+  return row && shape(row, await isAutoOn())
+}
 
 // Publik hanya melihat koridor aktif beserta jalur alternatif aktif; admin melihat semuanya.
 app.get('/api/corridors', async (c) => {
   const admin = !!(await currentUser(c))
-  return c.json((await pool.query(`${CORRIDOR_SQL} WHERE c.active OR $1 ORDER BY c.id`, [admin])).rows)
+  const [{ rows }, autoOn] = await Promise.all([pool.query(`${CORRIDOR_SQL} WHERE c.active OR $1 ORDER BY c.id`, [admin]), isAutoOn()])
+  return c.json(rows.map((r) => shape(r, autoOn)))
 })
 
 app.post('/api/corridors', async (c) => {
@@ -425,6 +452,20 @@ app.put('/api/alts/:id', async (c) => {
   const { rows } = await pool.query(
     'UPDATE alt_routes SET name=$2, description=$3, geometry=$4, active=$5 WHERE id=$1 RETURNING corridor_id',
     [c.req.param('id'), v.name, v.description, JSON.stringify(v.geometry), v.active])
+  if (!rows.length) return c.json({ error: 'Jalur alternatif tidak ditemukan' }, 404)
+  return c.json(await getCorridor(rows[0].corridor_id))
+})
+
+// Status manual jalur alternatif (mis. petugas tahu jalur itu ikut padat atau ditutup).
+app.put('/api/alts/:id/status', async (c) => {
+  const { value: v, error } = parseStatus(await c.req.json().catch(() => ({})))
+  if (error) return c.json({ error }, 400)
+  const who = (await currentUser(c))?.name ?? ''
+  const { rows } = await pool.query(
+    `UPDATE alt_routes SET status=$2, status_note=$3,
+       status_until = CASE WHEN $4::int IS NULL THEN NULL ELSE now() + make_interval(hours => $4::int) END,
+       status_updated_at=now(), status_updated_by=$5 WHERE id=$1 RETURNING corridor_id`,
+    [c.req.param('id'), v.status, v.note, v.hours, who])
   if (!rows.length) return c.json({ error: 'Jalur alternatif tidak ditemukan' }, 404)
   return c.json(await getCorridor(rows[0].corridor_id))
 })
@@ -518,4 +559,5 @@ await migrate()
 await ensureAdmin()
 startBackupSchedule(backups)
 monitor.start()
+trafficWatch?.start()
 serve({ fetch: app.fetch, port: 3001 }, () => console.log('API di http://localhost:3001'))
