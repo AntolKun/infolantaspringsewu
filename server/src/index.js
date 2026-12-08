@@ -11,7 +11,7 @@ import { searchPlaces, missKey, PHOTON_URL } from './search.js'
 import { createBackupService, startBackupSchedule, BackupError } from './backup.js'
 import { createMonitor } from './monitor.js'
 import { clientIp } from './net.js'
-import { parseTile, createTrafficTiles } from './traffic.js'
+import { parseTile, inCoverage, createTrafficTiles, TileLimit } from './traffic.js'
 import { effective } from './status.js'
 import { createTrafficWatch } from './trafficwatch.js'
 import { currentUser, startSession, endSession, ensureAdmin, hashPassword, verifyPassword } from './auth.js'
@@ -283,7 +283,20 @@ const getSettings = async () => {
 
 // --- Lapisan lalu lintas (tile aliran TomTom, lewat server kita) ---
 const TOMTOM_KEY = process.env.TOMTOM_KEY || ''
-const trafficTiles = TOMTOM_KEY ? createTrafficTiles({ key: TOMTOM_KEY }) : null
+let trafficTiles = null // dibuat setelah migrasi (butuh tabel traffic_usage), lihat di bawah
+const TILE_CAP = Number(process.env.TRAFFIC_TILE_DAILY_CAP || 40000) // tile TomTom per hari; di atas ini layer dijeda sampai besok
+const startTrafficTiles = async () => {
+  if (!TOMTOM_KEY) return
+  const today = new Date().toISOString().slice(0, 10)
+  const { rows } = await pool.query("SELECT n FROM traffic_usage WHERE day = $1 AND kind = 'tile'", [today])
+  trafficTiles = createTrafficTiles({
+    key: TOMTOM_KEY,
+    dailyCap: TILE_CAP,
+    initialToday: rows[0]?.n ?? 0,
+    persist: (day, delta) => pool.query(
+      "INSERT INTO traffic_usage (day, kind, n) VALUES ($1, 'tile', $2) ON CONFLICT (day, kind) DO UPDATE SET n = traffic_usage.n + $2", [day, delta]),
+  })
+}
 const trafficWatch = TOMTOM_KEY ? createTrafficWatch({ pool, key: TOMTOM_KEY }) : null
 let trafficOn = { at: 0, v: false, auto: false }
 const refreshTraffic = async () => {
@@ -300,16 +313,21 @@ const isAutoOn = async () => !!TOMTOM_KEY && (await refreshTraffic()).auto
 
 // Ringkasan pemantau untuk admin (butuh login).
 app.get('/api/traffic-auto', async (c) =>
-  (await need(c)) ?? c.json({ enabled: await isAutoOn(), ...(trafficWatch?.stats() ?? {}) }))
+  (await need(c)) ?? c.json({ enabled: await isAutoOn(), ...(trafficWatch?.stats() ?? {}), tiles: trafficTiles?.stats() ?? null }))
+
+// PNG transparan 1×1: jawaban untuk tile di luar Lampung/zoom yang tidak dipakai (bukan galat, jadi peta tidak menganggap layer rusak).
+const BLANK_PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAAC0lEQVR4nGNgAAIAAAUAAXpeqz8AAAAASUVORK5CYII=', 'base64')
 
 app.get('/api/traffic/:z/:x/:y', async (c) => {
   const t = parseTile(c.req.param('z'), c.req.param('x'), c.req.param('y').replace(/\.png$/, ''))
   if (!t) return c.body(null, 400)
   if (!trafficTiles || !(await isTrafficOn())) return c.body(null, 404)
+  if (!inCoverage(t)) return c.body(BLANK_PNG, 200, { 'Content-Type': 'image/png', 'Cache-Control': 'public, max-age=86400' })
   try {
     const png = await trafficTiles.get(t)
-    return c.body(png, 200, { 'Content-Type': 'image/png', 'Cache-Control': 'public, max-age=60' })
+    return c.body(png, 200, { 'Content-Type': 'image/png', 'Cache-Control': 'public, max-age=180' })
   } catch (e) {
+    if (e instanceof TileLimit) return c.body(null, 503, { 'Retry-After': String(e.retryAfterSec ?? 900) })
     console.error('traffic tile:', e.message)
     return c.body(null, 502)
   }
@@ -557,6 +575,7 @@ app.onError((e, c) => {
 
 await migrate()
 await ensureAdmin()
+await startTrafficTiles()
 startBackupSchedule(backups)
 monitor.start()
 trafficWatch?.start()

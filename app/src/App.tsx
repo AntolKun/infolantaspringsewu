@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { BellRing, LocateFixed, MapPinned, Play, Search, Square, Volume2, VolumeX } from 'lucide-react'
+import { BellRing, LocateFixed, MapPinned, Play, Search, Square, TrafficCone, Volume2, VolumeX } from 'lucide-react'
 import { api, type Marker, type Settings } from './api'
 import { distance } from './geofence'
 import { fmtDist, fmtTime, prepare, type RouteData } from './route'
@@ -34,7 +34,15 @@ const rememberAlerts = (on: boolean) => {
   try { on ? localStorage.setItem(ALERTS_KEY, '1') : localStorage.removeItem(ALERTS_KEY) } catch { /* mode privat: tidak diingat */ }
 }
 
+// Lapisan lalu lintas: mati secara bawaan dan hanya diingat bila pengguna menyalakannya (tile baru diminta setelah itu).
+const TRAFFIC_KEY = 'traffic_on'
+const trafficWanted = () => { try { return localStorage.getItem(TRAFFIC_KEY) === '1' } catch { return false } }
+const rememberTraffic = (on: boolean) => {
+  try { on ? localStorage.setItem(TRAFFIC_KEY, '1') : localStorage.removeItem(TRAFFIC_KEY) } catch { /* mode privat: tidak diingat */ }
+}
+
 export default function App() {
+  const [trafficOn, setTrafficOn] = useState(trafficWanted)
   const [markers, setMarkers] = useState<Marker[]>([])
   const [settings, setSettings] = useState<Settings | null>(null)
   const [loadError, setLoadError] = useState('')
@@ -312,6 +320,11 @@ export default function App() {
   if (loadError) return <p className="p-6 text-danger">{loadError}. Coba muat ulang halaman.</p>
   if (!settings) return <p className="p-6 text-gray-600">Memuat peta…</p>
 
+  // tombol hanya ada bila admin menyalakan layer dan server punya key; pilihan pengguna dicatat terpisah
+  const trafficAvailable = settings.traffic_layer === 'on' && !!settings.traffic_ready
+  const showTraffic = trafficAvailable && trafficOn
+  const toggleTraffic = () => { const next = !trafficOn; setTrafficOn(next); rememberTraffic(next) }
+
   const speedKmh = nav.pos?.speed != null ? Math.round(nav.pos.speed * 3.6) : null
   const showDest = !!dest && !guiding && !selected && !selectedCorridor
   const showCorridor = !!selectedCorridor && !guiding && !selected && !dest
@@ -330,6 +343,12 @@ export default function App() {
     <div className="relative h-full w-full">
       <MapView
         settings={settings}
+        traffic={showTraffic}
+        onTrafficError={() => {
+          setTrafficOn(false)
+          setToast('Lalu lintas sementara tidak tersedia')
+          setTimeout(() => setToast(''), 4000)
+        }}
         markers={shown}
         selected={selected}
         pos={me}
@@ -431,6 +450,12 @@ export default function App() {
               </div>
             )}
             {guiding && voiceButton}
+            {trafficAvailable && (
+              <button onClick={toggleTraffic} aria-label={trafficOn ? 'Matikan lalu lintas' : 'Tampilkan lalu lintas'} aria-pressed={trafficOn}
+                className={`flex h-12 items-center gap-2 rounded-full pr-4 pl-3 text-sm font-semibold shadow-lg ${trafficOn ? 'bg-primary text-white' : 'bg-white text-gray-800'}`}>
+                <TrafficCone size={20} /> Lalu lintas
+              </button>
+            )}
             <button onClick={locate} aria-label="Lokasi saya"
               className={`grid h-12 w-12 place-items-center rounded-full bg-white shadow-lg ${nav.active && follow ? 'text-primary' : 'text-gray-700'}`}>
               <LocateFixed size={22} />

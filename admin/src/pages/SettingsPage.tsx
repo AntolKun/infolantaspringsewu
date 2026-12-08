@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import { api, type Settings } from '../api'
+import { useEffect, useState } from 'react'
+import { api, type Settings, type TrafficAuto } from '../api'
 import { Page } from '../Layout'
 import { useSettings } from '../settings'
 
@@ -26,6 +26,8 @@ function MapSettings() {
   const [f, setF] = useState(settings)
   const [msg, setMsg] = useState<Msg>(null)
   const [busy, setBusy] = useState(false)
+  const [usage, setUsage] = useState<TrafficAuto | null>(null)
+  useEffect(() => { api.trafficAuto().then(setUsage).catch(() => {}) }, [])
   const set = <K extends keyof Settings>(k: K, v: Settings[K]) => setF({ ...f, [k]: v })
 
   async function save(e: React.FormEvent) {
@@ -119,12 +121,19 @@ function MapSettings() {
             <input type="checkbox" className="mt-1 accent-primary" checked={f.traffic_layer === 'on'}
               onChange={(e) => set('traffic_layer', e.target.checked ? 'on' : 'off')} />
             <span>
-              <span className="block text-sm font-semibold text-gray-900">Tampilkan warna lalu lintas di peta pengguna</span>
+              <span className="block text-sm font-semibold text-gray-900">Sediakan tombol "Lalu lintas" di peta pengguna</span>
               <span className="mt-0.5 block text-xs text-gray-600">
-                Garis hijau/kuning/merah dari TomTom di atas peta, untuk dibandingkan dengan Google Maps. Matikan bila tidak sedang menguji.
+                Tombol mati secara bawaan; warna hijau/kuning/merah dari TomTom baru diminta setelah pengguna menyalakannya.
+                Hanya wilayah Lampung (zoom 9–16), disimpan 3 menit di server.
               </span>
             </span>
           </label>
+          {usage?.tiles && (
+            <p className={`hint ${usage.tiles.pausedUntil || usage.tiles.today >= usage.tiles.dailyCap ? 'text-danger' : ''}`}>
+              Tile TomTom hari ini: {usage.tiles.today.toLocaleString('id-ID')} dari batas {usage.tiles.dailyCap.toLocaleString('id-ID')}
+              {usage.tiles.pausedUntil ? ' · dijeda sementara karena TomTom membatasi permintaan' : usage.tiles.today >= usage.tiles.dailyCap ? ' · batas harian tercapai, layer dijeda sampai besok' : ''}.
+            </p>
+          )}
           {f.traffic_layer === 'on' && !settings.traffic_ready && (
             <p className="hint text-danger">Server belum punya key TomTom (TOMTOM_KEY), jadi lapisan ini belum tampil.</p>
           )}

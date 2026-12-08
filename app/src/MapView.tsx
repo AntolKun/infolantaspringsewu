@@ -68,9 +68,13 @@ type Props = {
   onUserDrag: () => void
   onMapClick?: (lat: number, lng: number) => void
   onLongPress?: (lat: number, lng: number) => void
+  traffic?: boolean // lapisan lalu lintas (TomTom); dinyalakan pengguna lewat tombol dan hanya bila admin mengizinkan
+  onTrafficError?: () => void
 }
 
-export default function MapView({ settings: s, markers, selected, pos, follow, fly, fit, route, dest, corridors, selectedCorridor, onCorridor, onSelect, onUserDrag, onMapClick, onLongPress }: Props) {
+let trafficErrors = 0
+
+export default function MapView({ settings: s, traffic, onTrafficError, markers, selected, pos, follow, fly, fit, route, dest, corridors, selectedCorridor, onCorridor, onSelect, onUserDrag, onMapClick, onLongPress }: Props) {
   const local = s.basemap === 'local'
   return (
     <MapContainer
@@ -81,8 +85,14 @@ export default function MapView({ settings: s, markers, selected, pos, follow, f
       {...(local && { maxBounds: LOCAL_BOUNDS, minZoom: 8 })}
     >
       {local ? <VectorBasemap /> : <TileLayer url={s.tile_url} attribution="&copy; OpenStreetMap" maxZoom={19} />}
-      {s.traffic_layer === 'on' && s.traffic_ready && (
-        <TileLayer url="/api/traffic/{z}/{x}/{y}.png" opacity={0.85} zIndex={10} maxZoom={19} maxNativeZoom={18} attribution="Lalu lintas &copy; TomTom" />
+      {traffic && (
+        <TileLayer url="/api/traffic/{z}/{x}/{y}.png" opacity={0.85} zIndex={10} maxZoom={19} maxNativeZoom={16}
+          attribution="Lalu lintas &copy; TomTom"
+          eventHandlers={{
+            // beberapa tile gagal berturut-turut (server menjeda layer / batas harian) → beri tahu, jangan diam-diam kosong
+            tileerror: () => { if (++trafficErrors >= 4) { trafficErrors = 0; onTrafficError?.() } },
+            tileload: () => { trafficErrors = 0 },
+          }} />
       )}
       <Controller pos={pos} follow={follow} onUserDrag={onUserDrag} fly={fly} fit={fit} onClick={onMapClick} onLongPress={onLongPress} />
 

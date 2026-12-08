@@ -60,7 +60,8 @@ export type Alt = {
   id: number; name: string; description: string; geometry: Line; active: boolean
   status: Status; status_note: string; status_until: string | null; status_updated_at: string; status_updated_by: string; source: Source
 }
-export type TrafficAuto = { enabled: boolean; lastRun?: string | null; lastCalls?: number; today?: number; dailyCap?: number; nextInMs?: number; lastError?: string }
+export type TrafficAuto = { enabled: boolean; lastRun?: string | null; lastCalls?: number; today?: number; dailyCap?: number; nextInMs?: number; lastError?: string
+  tiles?: { today: number; dailyCap: number; pausedUntil: string | null } | null }
 export type Corridor = {
   id: number
   name: string

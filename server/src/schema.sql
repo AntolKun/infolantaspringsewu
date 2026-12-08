@@ -67,6 +67,14 @@ ALTER TABLE alt_routes ADD COLUMN IF NOT EXISTS auto_status text CHECK (auto_sta
 ALTER TABLE alt_routes ADD COLUMN IF NOT EXISTS auto_ratio real;
 ALTER TABLE alt_routes ADD COLUMN IF NOT EXISTS auto_at timestamptz;
 
+-- Pemakaian layanan lalu lintas pihak ketiga per hari (tile TomTom), dipakai sebagai pagar kuota.
+CREATE TABLE IF NOT EXISTS traffic_usage (
+  day date NOT NULL,
+  kind text NOT NULL,
+  n int NOT NULL DEFAULT 0,
+  PRIMARY KEY (day, kind)
+);
+
 -- Riwayat pemeriksaan kesehatan layanan (dipakai halaman Pemantauan). Dihapus otomatis setelah 14 hari.
 CREATE TABLE IF NOT EXISTS checks (
   id bigserial PRIMARY KEY,
