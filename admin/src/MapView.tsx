@@ -38,7 +38,9 @@ export default function MapView({ markers, draft, flyTo, onPick, onMapClick, onD
       className="h-full w-full"
       {...(local && { maxBounds: LOCAL_BOUNDS, minZoom: 8 })}
     >
-      {local ? <VectorBasemap /> : <TileLayer url={s.tile_url} attribution="&copy; OpenStreetMap" maxZoom={19} />}
+      {local ? <VectorBasemap /> : s.basemap === 'mapbox' && s.mapbox_token ? (
+        <TileLayer url={`https://api.mapbox.com/styles/v1/${s.mapbox_style}/tiles/256/{z}/{x}/{y}@2x?access_token=${s.mapbox_token}`} attribution="&copy; Mapbox &copy; OpenStreetMap" maxZoom={19} />
+      ) : <TileLayer url={s.tile_url} attribution="&copy; OpenStreetMap" maxZoom={19} />}
       <Clicks onClick={onMapClick} />
       <FlyTo target={flyTo} />
       {markers.map((m) => (

@@ -43,3 +43,16 @@ test('pengaturan peta', () => {
   assert.ok(parseSettings({ ...settings, zoom: 30 }).error)
   assert.ok(parseSettings({ ...settings, google_maps_key: 'a"><script>' }).error)
 })
+
+test('pengaturan peta Mapbox: hanya token publik, gaya berbentuk pengguna/gaya', () => {
+  const pk = 'pk.eyJ1IjoidGVzdCIsImEiOiJhYmNkZWZnaGlqayJ9.abcdefghij1234567890'
+  assert.ok(parseSettings({ ...settings, basemap: 'mapbox' }).error) // wajib punya token
+  const ok = parseSettings({ ...settings, basemap: 'mapbox', mapbox_token: pk })
+  assert.ok(ok.value)
+  assert.equal(ok.value.mapbox_style, 'mapbox/streets-v12') // bawaan bila kosong
+  assert.ok(parseSettings({ ...settings, basemap: 'mapbox', mapbox_token: pk, mapbox_style: 'mapbox/satellite-streets-v12' }).value)
+  assert.match(parseSettings({ ...settings, basemap: 'mapbox', mapbox_token: 'sk.abc.def' }).error, /rahasia/) // token rahasia ditolak
+  assert.ok(parseSettings({ ...settings, basemap: 'mapbox', mapbox_token: 'bukan-token' }).error)
+  assert.ok(parseSettings({ ...settings, basemap: 'mapbox', mapbox_token: pk, mapbox_style: '../x?y=1' }).error)
+  assert.ok(parseSettings({ ...settings, basemap: 'local', mapbox_token: pk }).value) // token boleh tersimpan walau belum dipakai
+})

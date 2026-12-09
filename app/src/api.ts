@@ -18,8 +18,10 @@ export type Marker = {
 
 export type Settings = {
   map_provider: 'leaflet' | 'google'
-  basemap: 'local' | 'raster'
+  basemap: 'local' | 'raster' | 'mapbox'
   tile_url: string
+  mapbox_token?: string
+  mapbox_style?: string
   center_lat: number
   center_lng: number
   zoom: number

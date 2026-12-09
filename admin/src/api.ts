@@ -20,7 +20,9 @@ export type Marker = {
 export type MarkerInput = Omit<Marker, 'id' | 'color' | 'icon' | 'category_name' | 'images' | 'updated_at'>
 export type Settings = {
   map_provider: 'leaflet' | 'google'
-  basemap: 'local' | 'raster'
+  basemap: 'local' | 'raster' | 'mapbox'
+  mapbox_token: string
+  mapbox_style: string
   google_maps_key: string
   tile_url: string
   center_lat: number
@@ -28,6 +30,7 @@ export type Settings = {
   zoom: number
   traffic_layer: 'on' | 'off'
   traffic_auto: 'on' | 'off'
+  search_provider: 'photon' | 'tomtom'
   traffic_ready?: boolean // hanya dari server: key TomTom terpasang
 }
 export type User = { id: number; username: string; name: string }
@@ -61,7 +64,8 @@ export type Alt = {
   status: Status; status_note: string; status_until: string | null; status_updated_at: string; status_updated_by: string; source: Source
 }
 export type TrafficAuto = { enabled: boolean; lastRun?: string | null; lastCalls?: number; today?: number; dailyCap?: number; nextInMs?: number; lastError?: string
-  tiles?: { today: number; dailyCap: number; pausedUntil: string | null } | null }
+  tiles?: { today: number; dailyCap: number; pausedUntil: string | null } | null
+  search?: { today: number; dailyCap: number } }
 export type Corridor = {
   id: number
   name: string

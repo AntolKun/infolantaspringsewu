@@ -234,7 +234,12 @@ app.get('/api/search', async (c) => {
   let places = []
   let degraded = false
   try {
-    places = await searchPlaces(q, near)
+    places = await searchPlaces(q, near, {
+      provider: (await refreshTraffic()).search,
+      tomtomKey: TOMTOM_KEY,
+      canUseTomTom: canUseTomTomSearch,
+      onTomTomCall: countTomTomSearch,
+    })
   } catch (e) {
     degraded = true // layanan tempat gagal: marker tetap ditampilkan
     console.error('pencarian tempat gagal:', e.message)
@@ -274,9 +279,11 @@ const getSettings = async () => {
   const s = Object.fromEntries((await pool.query('SELECT key, value FROM settings')).rows.map((r) => [r.key, r.value]))
   return {
     map_provider: s.map_provider, basemap: s.basemap, google_maps_key: s.google_maps_key, tile_url: s.tile_url,
+    mapbox_token: s.mapbox_token ?? '', mapbox_style: s.mapbox_style || 'mapbox/streets-v12',
     center_lat: Number(s.center_lat), center_lng: Number(s.center_lng), zoom: Number(s.zoom),
     traffic_layer: s.traffic_layer === 'on' ? 'on' : 'off',
     traffic_auto: s.traffic_auto === 'on' ? 'on' : 'off',
+    search_provider: s.search_provider === 'tomtom' ? 'tomtom' : 'photon',
     traffic_ready: !!TOMTOM_KEY, // server punya key TomTom (key-nya sendiri tidak pernah dikirim)
   }
 }
@@ -286,8 +293,10 @@ const TOMTOM_KEY = process.env.TOMTOM_KEY || ''
 let trafficTiles = null // dibuat setelah migrasi (butuh tabel traffic_usage), lihat di bawah
 const TILE_CAP = Number(process.env.TRAFFIC_TILE_DAILY_CAP || 40000) // tile TomTom per hari; di atas ini layer dijeda sampai besok
 const startTrafficTiles = async () => {
-  if (!TOMTOM_KEY) return
   const today = new Date().toISOString().slice(0, 10)
+  searchUsage.day = today
+  searchUsage.today = (await pool.query("SELECT n FROM traffic_usage WHERE day = $1 AND kind = 'search'", [today])).rows[0]?.n ?? 0
+  if (!TOMTOM_KEY) return
   const { rows } = await pool.query("SELECT n FROM traffic_usage WHERE day = $1 AND kind = 'tile'", [today])
   trafficTiles = createTrafficTiles({
     key: TOMTOM_KEY,
@@ -298,14 +307,37 @@ const startTrafficTiles = async () => {
   })
 }
 const trafficWatch = TOMTOM_KEY ? createTrafficWatch({ pool, key: TOMTOM_KEY }) : null
-let trafficOn = { at: 0, v: false, auto: false }
+let trafficOn = { at: 0, v: false, auto: false, search: 'photon' }
 const refreshTraffic = async () => {
   if (Date.now() - trafficOn.at > 10_000) {
-    const { rows } = await pool.query("SELECT key, value FROM settings WHERE key IN ('traffic_layer', 'traffic_auto')")
+    const { rows } = await pool.query("SELECT key, value FROM settings WHERE key IN ('traffic_layer', 'traffic_auto', 'search_provider')")
     const s = Object.fromEntries(rows.map((r) => [r.key, r.value]))
-    trafficOn = { at: Date.now(), v: s.traffic_layer === 'on', auto: s.traffic_auto === 'on' }
+    trafficOn = { at: Date.now(), v: s.traffic_layer === 'on', auto: s.traffic_auto === 'on', search: s.search_provider === 'tomtom' ? 'tomtom' : 'photon' }
   }
   return trafficOn
+}
+
+// Pencarian TomTom: dihitung per hari (kind 'search'), pagar bawaan 1.500/hari supaya tidak berebut kuota non-tile dengan status otomatis.
+const SEARCH_CAP = Number(process.env.TRAFFIC_SEARCH_DAILY_CAP || 1500)
+const searchUsage = { day: '', today: 0, pending: 0, timer: null }
+const searchDay = () => new Date().toISOString().slice(0, 10)
+const searchRoll = () => { if (searchUsage.day !== searchDay()) { searchUsage.day = searchDay(); searchUsage.today = 0 } }
+const canUseTomTomSearch = () => { searchRoll(); return searchUsage.today < SEARCH_CAP }
+const countTomTomSearch = () => {
+  searchRoll()
+  searchUsage.today++
+  searchUsage.pending++
+  if (!searchUsage.timer) {
+    searchUsage.timer = setTimeout(async () => {
+      searchUsage.timer = null
+      const delta = searchUsage.pending
+      searchUsage.pending = 0
+      await pool.query(
+        "INSERT INTO traffic_usage (day, kind, n) VALUES ($1, 'search', $2) ON CONFLICT (day, kind) DO UPDATE SET n = traffic_usage.n + $2", [searchUsage.day, delta],
+      ).catch(() => { searchUsage.pending += delta })
+    }, 5000)
+    searchUsage.timer.unref?.()
+  }
 }
 const isTrafficOn = async () => (await refreshTraffic()).v
 // Status otomatis hanya berlaku bila dinyalakan di admin DAN server punya key TomTom.
@@ -313,7 +345,7 @@ const isAutoOn = async () => !!TOMTOM_KEY && (await refreshTraffic()).auto
 
 // Ringkasan pemantau untuk admin (butuh login).
 app.get('/api/traffic-auto', async (c) =>
-  (await need(c)) ?? c.json({ enabled: await isAutoOn(), ...(trafficWatch?.stats() ?? {}), tiles: trafficTiles?.stats() ?? null }))
+  (await need(c)) ?? c.json({ enabled: await isAutoOn(), ...(trafficWatch?.stats() ?? {}), tiles: trafficTiles?.stats() ?? null, search: { today: (searchRoll(), searchUsage.today), dailyCap: SEARCH_CAP } }))
 
 // PNG transparan 1×1: jawaban untuk tile di luar Lampung/zoom yang tidak dipakai (bukan galat, jadi peta tidak menganggap layer rusak).
 const BLANK_PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAAC0lEQVR4nGNgAAIAAAUAAXpeqz8AAAAASUVORK5CYII=', 'base64')

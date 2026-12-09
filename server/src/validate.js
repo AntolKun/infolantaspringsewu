@@ -103,11 +103,20 @@ export function parseSettings(b) {
   const zoom = Number(b.zoom)
   const traffic_layer = b.traffic_layer === undefined ? 'off' : str(b.traffic_layer)
   const traffic_auto = b.traffic_auto === undefined ? 'off' : str(b.traffic_auto)
+  const search_provider = b.search_provider === undefined ? 'photon' : str(b.search_provider)
+  if (!['photon', 'tomtom'].includes(search_provider)) return { error: 'Penyedia pencarian tidak valid' }
+  const mapbox_token = str(b.mapbox_token)
+  const mapbox_style = b.mapbox_style === undefined || str(b.mapbox_style) === '' ? 'mapbox/streets-v12' : str(b.mapbox_style)
 
   if (!['on', 'off'].includes(traffic_layer)) return { error: 'Pengaturan lapisan lalu lintas tidak valid' }
   if (!['on', 'off'].includes(traffic_auto)) return { error: 'Pengaturan status otomatis tidak valid' }
   if (!['leaflet', 'google'].includes(map_provider)) return { error: 'Provider peta tidak valid' }
-  if (!['local', 'raster'].includes(basemap)) return { error: 'Sumber peta tidak valid' }
+  if (!['local', 'raster', 'mapbox'].includes(basemap)) return { error: 'Sumber peta tidak valid' }
+  // Token Mapbox ikut terkirim ke browser pengunjung, jadi hanya token PUBLIK (pk.) yang boleh; token rahasia (sk.) ditolak.
+  if (mapbox_token.startsWith('sk.')) return { error: 'Itu token rahasia Mapbox (sk.). Pakai token publik yang diawali pk.' }
+  if (mapbox_token && !/^pk\.[A-Za-z0-9_-]{10,400}\.[A-Za-z0-9_-]{10,100}$/.test(mapbox_token)) return { error: 'Format token Mapbox tidak valid (harus token publik berawalan pk.)' }
+  if (!/^[A-Za-z0-9_-]{1,60}\/[A-Za-z0-9_.-]{1,80}$/.test(mapbox_style)) return { error: 'Gaya Mapbox harus berbentuk pengguna/gaya, mis. mapbox/streets-v12' }
+  if (basemap === 'mapbox' && !mapbox_token) return { error: 'Isi token Mapbox untuk memakai peta Mapbox' }
   if (google_maps_key && !/^[A-Za-z0-9_-]{10,200}$/.test(google_maps_key)) return { error: 'Format API key Google tidak valid' }
   if (map_provider === 'google' && !google_maps_key) return { error: 'Isi API key Google Maps untuk memakai Google' }
   if (!/^https:\/\/\S+$/.test(tile_url) || tile_url.length > 300 || !/\{z\}/.test(tile_url) || !/\{x\}/.test(tile_url) || !/\{y\}/.test(tile_url))
@@ -115,5 +124,5 @@ export function parseSettings(b) {
   if (!inRange(center_lat, center_lng)) return { error: 'Koordinat pusat peta tidak valid' }
   if (!Number.isInteger(zoom) || zoom < 5 || zoom > 18) return { error: 'Zoom harus 5–18' }
 
-  return { value: { map_provider, basemap, google_maps_key, tile_url, center_lat, center_lng, zoom, traffic_layer, traffic_auto } }
+  return { value: { map_provider, basemap, google_maps_key, tile_url, center_lat, center_lng, zoom, traffic_layer, traffic_auto, search_provider, mapbox_token, mapbox_style } }
 }

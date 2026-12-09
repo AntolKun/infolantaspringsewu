@@ -126,5 +126,8 @@ INSERT INTO settings (key, value) VALUES
   ('center_lng',      '104.974'),
   ('zoom',            '13'),
   ('traffic_layer',   'off'),
-  ('traffic_auto',    'off')
+  ('traffic_auto',    'off'),
+  ('search_provider', 'photon'),
+  ('mapbox_token',    ''),
+  ('mapbox_style',    'mapbox/streets-v12')
 ON CONFLICT (key) DO NOTHING;

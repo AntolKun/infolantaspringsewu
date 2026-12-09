@@ -91,6 +91,36 @@ function MapSettings() {
                 </label>
               </div>
             </div>
+            <label className={`flex cursor-pointer gap-3 rounded-lg border border-dashed p-4 ${f.basemap === 'mapbox' ? 'border-primary bg-primary-light' : 'border-gray-300 hover:bg-gray-100'}`}>
+              <input type="radio" name="basemap" checked={f.basemap === 'mapbox'} onChange={() => set('basemap', 'mapbox')} className="mt-1 accent-primary" />
+              <span>
+                <span className="block text-sm font-semibold text-gray-900">Mapbox</span>
+                <span className="mt-0.5 block text-xs text-gray-600">Gaya peta Mapbox (jalan, satelit, dll). Butuh token publik; ada kuota gratis bulanan, lebih dari itu berbayar.</span>
+              </span>
+            </label>
+            {f.basemap === 'mapbox' && (
+              <div className="space-y-3">
+                <div>
+                  <label className="label">Token publik Mapbox</label>
+                  <input className="input" value={f.mapbox_token} onChange={(e) => set('mapbox_token', e.target.value.trim())} placeholder="pk.eyJ…" autoComplete="off" />
+                  <p className="hint">
+                    Pakai token <b>publik</b> (awalan <code>pk.</code>), bukan <code>sk.</code>. Token ini terlihat oleh pengunjung, jadi batasi di akun Mapbox hanya untuk domain aplikasi ini (URL restrictions).
+                  </p>
+                </div>
+                <div>
+                  <label className="label">Gaya peta</label>
+                  <select className="input" value={['mapbox/streets-v12', 'mapbox/outdoors-v12', 'mapbox/light-v11', 'mapbox/satellite-streets-v12'].includes(f.mapbox_style) ? f.mapbox_style : 'custom'}
+                    onChange={(e) => set('mapbox_style', e.target.value === 'custom' ? '' : e.target.value)}>
+                    <option value="mapbox/streets-v12">Jalan (streets)</option>
+                    <option value="mapbox/outdoors-v12">Luar ruang (outdoors)</option>
+                    <option value="mapbox/light-v11">Terang (light)</option>
+                    <option value="mapbox/satellite-streets-v12">Satelit + jalan</option>
+                    <option value="custom">Gaya sendiri (ketik di bawah)</option>
+                  </select>
+                  <input className="input mt-2" value={f.mapbox_style} onChange={(e) => set('mapbox_style', e.target.value.trim())} placeholder="pengguna/id-gaya" />
+                </div>
+              </div>
+            )}
             {f.basemap === 'raster' && (
               <div>
                 <label className="label">Tile URL</label>
@@ -136,6 +166,38 @@ function MapSettings() {
           )}
           {f.traffic_layer === 'on' && !settings.traffic_ready && (
             <p className="hint text-danger">Server belum punya key TomTom (TOMTOM_KEY), jadi lapisan ini belum tampil.</p>
+          )}
+        </div>
+
+        <div>
+          <label className="label">Pencarian tempat</label>
+          <div className="grid gap-3 md:grid-cols-2">
+            <label className={`flex cursor-pointer gap-3 rounded-lg border border-dashed p-4 ${f.search_provider === 'photon' ? 'border-primary bg-primary-light' : 'border-gray-300 hover:bg-gray-100'}`}>
+              <input type="radio" name="search" checked={f.search_provider === 'photon'} onChange={() => set('search_provider', 'photon')} className="mt-1 accent-primary" />
+              <span>
+                <span className="block text-sm font-semibold text-gray-900">Photon (OpenStreetMap)</span>
+                <span className="mt-0.5 block text-xs text-gray-600">Gratis, tanpa kuota. Server publiknya kadang padam, dan tempat yang tidak ada di OSM tidak ketemu.</span>
+              </span>
+            </label>
+            <label className={`flex cursor-pointer gap-3 rounded-lg border border-dashed p-4 ${f.search_provider === 'tomtom' ? 'border-primary bg-primary-light' : 'border-gray-300 hover:bg-gray-100'}`}>
+              <input type="radio" name="search" checked={f.search_provider === 'tomtom'} onChange={() => set('search_provider', 'tomtom')} className="mt-1 accent-primary" />
+              <span>
+                <span className="block text-sm font-semibold text-gray-900">TomTom Search</span>
+                <span className="mt-0.5 block text-xs text-gray-600">Hasil lebih lengkap (gereja, masjid, tempat usaha). Memakai kuota harian dan butuh key TomTom di server.</span>
+              </span>
+            </label>
+          </div>
+          <p className="hint">
+            Bila penyedia yang dipilih gagal, server otomatis mencoba yang lain supaya pencarian tidak mati. Hasil disimpan 10 menit untuk menghemat kuota.
+          </p>
+          {f.search_provider === 'tomtom' && !settings.traffic_ready && (
+            <p className="hint text-danger">Server belum punya key TomTom (TOMTOM_KEY), jadi pencarian tetap memakai Photon.</p>
+          )}
+          {usage?.search && (
+            <p className={`hint ${usage.search.today >= usage.search.dailyCap ? 'text-danger' : ''}`}>
+              Pencarian TomTom hari ini: {usage.search.today.toLocaleString('id-ID')} dari batas {usage.search.dailyCap.toLocaleString('id-ID')}
+              {usage.search.today >= usage.search.dailyCap ? ' · batas tercapai, sementara memakai Photon' : ''}.
+            </p>
           )}
         </div>
 
