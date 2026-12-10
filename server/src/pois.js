@@ -25,14 +25,19 @@ export function prepare(list) {
   return { rows, errors }
 }
 
-/** Masukkan ke database. Mengembalikan { added, skipped }. */
-export async function importPois(pool, list) {
+/**
+ * Masukkan ke database. Mengembalikan { added, skipped, moved }.
+ * updateCoords: titik yang judulnya sudah ada dipindahkan ke koordinat di data (hanya lat/lng; judul,
+ * deskripsi, dan suntingan admin lainnya tidak disentuh).
+ */
+export async function importPois(pool, list, { updateCoords = false } = {}) {
   const { rows, errors } = prepare(list)
   if (errors.length) throw new Error(`Data tidak valid:\n${errors.join('\n')}`)
 
   const client = await pool.connect()
   let added = 0
   let skipped = 0
+  let moved = 0
   try {
     await client.query('BEGIN')
     const ids = {}
@@ -41,6 +46,14 @@ export async function importPois(pool, list) {
       ids[name] = (await client.query('SELECT id FROM categories WHERE name = $1', [name])).rows[0].id
     }
     for (const r of rows) {
+      if (updateCoords) {
+        const up = await client.query(
+          `UPDATE markers SET lat = $2, lng = $3, updated_at = now()
+           WHERE lower(title) = lower($1) AND (lat <> $2 OR lng <> $3)`,
+          [r.title, r.lat, r.lng],
+        )
+        if (up.rowCount) { moved += up.rowCount; continue }
+      }
       const dup = await client.query(
         `SELECT 1 FROM markers
          WHERE lower(title) = lower($1)
@@ -62,5 +75,5 @@ export async function importPois(pool, list) {
   } finally {
     client.release()
   }
-  return { added, skipped }
+  return { added, skipped, moved }
 }

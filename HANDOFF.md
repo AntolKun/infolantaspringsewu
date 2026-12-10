@@ -16,7 +16,7 @@ Alamat publik: **https://infolantaspringsewu.id** (aplikasi user), `/admin/` (pa
   - **Pencarian tempat bisa dipilih**: Photon atau TomTom Search (admin → Pengaturan), dengan cadangan otomatis ke yang lain bila gagal, cache 10 menit, batas TomTom 1.500/hari (`TRAFFIC_SEARCH_DAILY_CAP`). Hasil tidak dibatasi Lampung (rute Valhalla hanya Sumatra).
   - **Mapbox** sebagai sumber peta (token publik `pk.` saja; `sk.` ditolak). Belum diuji dengan token sungguhan.
   - **PWA**: bisa dipasang (manifest, ikon dari `images/`, service worker hanya cangkang dan `/assets`; `/api`, peta, foto tidak disimpan). **Splash wajib** 3,5 detik setiap dibuka/dimuat ulang (`SPLASH_MS` di `app/src/main.tsx`; gambar tegak/mendatar). Atribusi peta diringkas jadi ikon "i" (tulisan Leaflet dihapus; atribusi OSM tetap ada demi lisensi).
-  - **Impor SPBU dan Pertashop Pringsewu** (22 titik, kategori "SPBU" dan "Pertashop"): `docker compose ... exec api node src/import-pois.js` (aman diulang; data di `server/src/data/spbu-pertashop.json`).
+  - **Impor SPBU Pringsewu** (11 titik, kategori "SPBU"; Pertashop sengaja tidak ditampilkan): `docker compose ... exec api node src/import-pois.js --update-coords` (aman diulang; data di `server/src/data/spbu-pertashop.json`). Koordinat dibaca langsung dari halaman Google Maps (10 Des 2026), bukan dari JSON Gemini yang awalnya meleset hingga 4 km untuk beberapa titik. Marker Pertashop yang sudah terlanjur masuk di server dihapus manual (admin atau SQL).
 
 ## Arsitektur singkat
 React 19 + Vite + TS + Tailwind v4 (`app/` user, `admin/` admin) · server Node/Hono (`server/`) · Postgres 16 · Valhalla (routing, data Sumatra) · Caddy · cloudflared.

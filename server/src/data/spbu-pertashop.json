@@ -2,8 +2,8 @@
   {
     "category": "SPBU",
     "title": "SPBU Pertamina 24.353.54 Pajaresuk Timur",
-    "lat": -5.3564,
-    "lng": 104.9641,
+    "lat": -5.3564166,
+    "lng": 104.964235,
     "description": "Merupakan salah satu SPBU utama di jalur lintas barat pusat kota Pringsewu yang melayani arus kendaraan antar-kabupaten.\nAlamat: Jl. Raya Pringsewu (Jalur Lintas Barat Sumatera), Pajaresuk Timur, Kel. Pringsewu Selatan, Kec. Pringsewu, Kabupaten Pringsewu, Lampung 35373\nJam buka: Setiap hari, 06.00 – 22.00 WIB",
     "voice_text": "Di depan ada SPBU Pertamina Pajaresuk Timur.",
     "trigger_radius": 150
@@ -11,8 +11,8 @@
   {
     "category": "SPBU",
     "title": "SPBU Pertamina Podorejo",
-    "lat": -5.3361,
-    "lng": 104.971,
+    "lat": -5.3402491,
+    "lng": 104.9753703,
     "description": "Berlokasi di jalur penghubung kawasan utara pusat kota Pringsewu menuju Sukoharjo dan Kalirejo.\nAlamat: Jl. KH. Gholib, Podorejo, Kel. Rejosari / Podomoro, Kec. Pringsewu, Kabupaten Pringsewu, Lampung 35373\nJam buka: Setiap hari, 06.00 – 21.00 WIB",
     "voice_text": "Di depan ada SPBU Pertamina Podorejo.",
     "trigger_radius": 150
@@ -20,8 +20,8 @@
   {
     "category": "SPBU",
     "title": "SPBU Pertamina 24.353.150 Tambak Rejo",
-    "lat": -5.378,
-    "lng": 105.0143,
+    "lat": -5.3779625,
+    "lng": 105.0142656,
     "description": "Terletak di ruas Jalan Lintas Barat Sumatera bagian barat Kecamatan Gading Rejo yang berbatasan langsung dengan pusat kota Pringsewu.\nAlamat: Jl. Ahmad Yani (Jalur Lintas Barat Sumatera), Pekon Tambak Rejo, Kec. Gading Rejo, Kabupaten Pringsewu, Lampung 35372",
     "voice_text": "Di depan ada SPBU Pertamina Tambak Rejo.",
     "trigger_radius": 150
@@ -29,26 +29,26 @@
   {
     "category": "SPBU",
     "title": "SPBU Pertamina 24.353.76 Tambahsari",
-    "lat": -5.3832,
-    "lng": 105.0315,
-    "description": "Melayani pengguna jalan di koridor tengah Gading Rejo pada ruas jalan lintas utama menuju Bandar Lampung.\nAlamat: Jl. Ahmad Yani KM 32, Pekon Tambahsari, Kec. Gading Rejo, Kabupaten Pringsewu, Lampung 35372\nKontak: (0729) 333110\nCatatan: titik lokasi perkiraan pada ruas jalan.",
+    "lat": -5.381031,
+    "lng": 105.0243896,
+    "description": "Melayani pengguna jalan di koridor tengah Gading Rejo pada ruas jalan lintas utama menuju Bandar Lampung.\nAlamat: Jl. Ahmad Yani KM 32, Pekon Tambahsari, Kec. Gading Rejo, Kabupaten Pringsewu, Lampung 35372\nKontak: (0729) 333110",
     "voice_text": "Di depan ada SPBU Pertamina Tambahsari.",
     "trigger_radius": 150
   },
   {
     "category": "SPBU",
     "title": "SPBU Pertamina Gadingrejo",
-    "lat": -5.3885,
-    "lng": 105.0555,
-    "description": "Menjadi titik pengisian BBM utama di kawasan timur Kabupaten Pringsewu yang beroperasi penuh sepanjang hari.\nAlamat: Jl. Raya Gadingrejo No. 132, Pekon Gading Rejo, Kec. Gading Rejo, Kabupaten Pringsewu, Lampung 35366\nJam buka: Buka 24 jam\nCatatan: titik lokasi perkiraan pada ruas jalan.",
+    "lat": -5.3745362,
+    "lng": 105.0687381,
+    "description": "Menjadi titik pengisian BBM utama di kawasan timur Kabupaten Pringsewu yang beroperasi penuh sepanjang hari.\nAlamat: Jl. Raya Gadingrejo No. 132, Pekon Gading Rejo, Kec. Gading Rejo, Kabupaten Pringsewu, Lampung 35366\nJam buka: Buka 24 jam",
     "voice_text": "Di depan ada SPBU Pertamina Gadingrejo.",
     "trigger_radius": 150
   },
   {
     "category": "SPBU",
     "title": "SPBU Pertamina 24.353.163 Mataram",
-    "lat": -5.3351,
-    "lng": 105.0506,
+    "lat": -5.3341454,
+    "lng": 105.0522254,
     "description": "Merupakan SPBU terbaru yang mulai beroperasi pada Februari 2026 di jalur alternatif penghubung Pringsewu menuju Bandara Radin Inten II.\nAlamat: Jl. Raya Mataram / Jl. Jambu Batu, Pekon Mataram, Kec. Gading Rejo, Kabupaten Pringsewu, Lampung 35372\nJam buka: Setiap hari, 06.00 – 22.00 WIB",
     "voice_text": "Di depan ada SPBU Pertamina Mataram.",
     "trigger_radius": 150
@@ -56,26 +56,26 @@
   {
     "category": "SPBU",
     "title": "SPBU Pertamina 23.353.18 Pagelaran",
-    "lat": -5.3568,
-    "lng": 104.9365,
-    "description": "Berada di jalur lintas barat bagian barat Pringsewu yang melayani kendaraan menuju arah Tanggamus dan Pesisir Barat selama 24 jam.\nAlamat: Jl. Ahmad Yani No. 167, Pekon Gumuk Rejo, Kec. Pagelaran, Kabupaten Pringsewu, Lampung 35376\nJam buka: Buka 24 jam\nKontak: Call Center Pertamina (021) 1500000\nCatatan: titik lokasi perkiraan pada ruas jalan.",
+    "lat": -5.3690021,
+    "lng": 104.9244908,
+    "description": "Berada di jalur lintas barat bagian barat Pringsewu yang melayani kendaraan menuju arah Tanggamus dan Pesisir Barat selama 24 jam.\nAlamat: Jl. Ahmad Yani No. 167, Pekon Gumuk Rejo, Kec. Pagelaran, Kabupaten Pringsewu, Lampung 35376\nJam buka: Buka 24 jam\nKontak: Call Center Pertamina (021) 1500000",
     "voice_text": "Di depan ada SPBU Pertamina Pagelaran.",
     "trigger_radius": 150
   },
   {
     "category": "SPBU",
     "title": "SPBU Pertamina 24.353.158 Pagelaran",
-    "lat": -5.3562,
-    "lng": 104.9125,
-    "description": "Terletak di pusat Kecamatan Pagelaran pada koridor utama Jalan Lintas Barat Sumatera.\nAlamat: Jl. Lintas Barat Sumatera No. 16, Pekon Pagelaran, Kec. Pagelaran, Kabupaten Pringsewu, Lampung 35376\nJam buka: Setiap hari, 06.00 – 22.00 WIB\nKontak: 0821-8009-9968\nCatatan: titik lokasi perkiraan pada ruas jalan.",
+    "lat": -5.3711004,
+    "lng": 104.8837555,
+    "description": "Terletak di pusat Kecamatan Pagelaran pada koridor utama Jalan Lintas Barat Sumatera.\nAlamat: Jl. Lintas Barat Sumatera No. 16, Pekon Pagelaran, Kec. Pagelaran, Kabupaten Pringsewu, Lampung 35376\nJam buka: Setiap hari, 06.00 – 22.00 WIB\nKontak: 0821-8009-9968",
     "voice_text": "Di depan ada SPBU Pertamina Pagelaran.",
     "trigger_radius": 150
   },
   {
     "category": "SPBU",
     "title": "SPBU Pertamina 24.353.66 Keputran",
-    "lat": -5.2854,
-    "lng": 104.984,
+    "lat": -5.2852447,
+    "lng": 104.9840272,
     "description": "Melayani kebutuhan BBM masyarakat di wilayah utara Kabupaten Pringsewu, khususnya koridor Sukoharjo dan Adiluwih.\nAlamat: Jl. Jend. Sudirman No. 6707, Pekon Keputran, Kec. Sukoharjo, Kabupaten Pringsewu, Lampung 35674\nJam buka: Setiap hari, 06.00 – 17.00 WIB",
     "voice_text": "Di depan ada SPBU Pertamina Keputran.",
     "trigger_radius": 150
@@ -83,8 +83,8 @@
   {
     "category": "SPBU",
     "title": "SPBU Pertamina Margodadi",
-    "lat": -5.3874,
-    "lng": 104.9624,
+    "lat": -5.3873698,
+    "lng": 104.9624401,
     "description": "Berada di jalur penghubung selatan dari pusat kota Pringsewu menuju kawasan Ambarawa dan Pardasuka.\nAlamat: Jl. Raya Margodadi, Pekon Margodadi, Kec. Ambarawa, Kabupaten Pringsewu, Lampung 35376\nJam buka: Setiap hari, 05.00 – 20.00 WIB",
     "voice_text": "Di depan ada SPBU Pertamina Margodadi.",
     "trigger_radius": 150
@@ -92,109 +92,10 @@
   {
     "category": "SPBU",
     "title": "SPBU Pertamina 24.353.103 Sidodadi",
-    "lat": -5.4415,
-    "lng": 104.9321,
+    "lat": -5.4414217,
+    "lng": 104.93224,
     "description": "Menjadi satu-satunya SPBU reguler yang menjangkau wilayah selatan Kabupaten Pringsewu di Kecamatan Pardasuka.\nAlamat: Jl. Raya Sidodadi, Pekon Sidodadi / Pujodadi, Kec. Pardasuka, Kabupaten Pringsewu, Lampung 35682",
     "voice_text": "Di depan ada SPBU Pertamina Sidodadi.",
     "trigger_radius": 150
-  },
-  {
-    "category": "Pertashop",
-    "title": "Pertashop Pringsewu 2P.353.413 Sidoharjo",
-    "lat": -5.3614,
-    "lng": 104.9903,
-    "description": "Melayani kebutuhan bahan bakar berkualitas bagi warga di kawasan permukiman selatan pusat kota Pringsewu.\nAlamat: Jl./Gg. Gotong Royong, Pekon Margakaya / Sidoharjo, Kec. Pringsewu, Kabupaten Pringsewu, Lampung 35373\nJam buka: Senin–Sabtu 07.00–20.00 WIB, Minggu 07.00–18.00 WIB\nKontak: 0813-6650-2285",
-    "voice_text": "Di depan ada Pertashop Pringsewu Sidoharjo.",
-    "trigger_radius": 100
-  },
-  {
-    "category": "Pertashop",
-    "title": "Pertashop Parerejo",
-    "lat": -5.4096,
-    "lng": 104.9999,
-    "description": "Berlokasi di jalur desa wilayah selatan Kecamatan Gading Rejo yang memudahkan akses warga lokal tanpa harus ke jalan lintas utama.\nAlamat: Pekon Parerejo, Kec. Gading Rejo, Kabupaten Pringsewu, Lampung 35368",
-    "voice_text": "Di depan ada Pertashop Parerejo.",
-    "trigger_radius": 100
-  },
-  {
-    "category": "Pertashop",
-    "title": "Pertashop Sumberejo 2P.353.174",
-    "lat": -5.4098,
-    "lng": 104.9123,
-    "description": "Melayani pengendara dan masyarakat pedesaan di koridor Candi Retno dan Sumberejo bagian selatan Kecamatan Pagelaran.\nAlamat: Jl. Moh. Yamin, Pekon Candi Retno, Kec. Pagelaran, Kabupaten Pringsewu, Lampung 35376\nJam buka: Setiap hari, 06.30 – 18.00 WIB",
-    "voice_text": "Di depan ada Pertashop Sumberejo.",
-    "trigger_radius": 100
-  },
-  {
-    "category": "Pertashop",
-    "title": "Pertashop Fajar Mulia",
-    "lat": -5.2953,
-    "lng": 104.8687,
-    "description": "Menjadi titik pengisian BBM resmi di wilayah utara Pagelaran yang jauh dari jangkauan SPBU reguler.\nAlamat: Jl. Sultan Ageng Tirtayasa, Pekon Fajar Mulia, Kec. Pagelaran Utara, Kabupaten Pringsewu, Lampung 35675",
-    "voice_text": "Di depan ada Pertashop Fajar Mulia.",
-    "trigger_radius": 100
-  },
-  {
-    "category": "Pertashop",
-    "title": "Pertashop Adiluwih 2P.356.141",
-    "lat": -5.2274,
-    "lng": 105.0235,
-    "description": "Merupakan gerai penyalur resmi utama di pusat Kecamatan Adiluwih yang menopang mobilitas masyarakat di ujung utara Kabupaten Pringsewu.\nAlamat: Jl. Kota Adiluwih, Pekon Adiluwih, Kec. Adiluwih, Kabupaten Pringsewu, Lampung 35674",
-    "voice_text": "Di depan ada Pertashop Adiluwih.",
-    "trigger_radius": 100
-  },
-  {
-    "category": "Pertashop",
-    "title": "Pertashop Sukoharum",
-    "lat": -5.2422,
-    "lng": 105.0617,
-    "description": "Melayani pengisian bahan bakar dengan jam operasional panjang di wilayah timur Kecamatan Adiluwih yang berbatasan dengan Lampung Tengah.\nAlamat: Pekon Sukoharum, Kec. Adiluwih, Kabupaten Pringsewu, Lampung 35353\nJam buka: Setiap hari, 07.00 – 05.00 WIB\nKontak: 0813-5944-9840",
-    "voice_text": "Di depan ada Pertashop Sukoharum.",
-    "trigger_radius": 100
-  },
-  {
-    "category": "Pertashop",
-    "title": "Pertashop Banyumas 2P.356.233",
-    "lat": -5.2887,
-    "lng": 104.9154,
-    "description": "Berada di pusat Kecamatan Banyumas dan menjadi tulang punggung layanan BBM resmi karena kecamatan ini belum memiliki SPBU reguler.\nAlamat: Jl. AMD, Pekon Banyumas, Kec. Banyumas, Kabupaten Pringsewu, Lampung 35674\nJam buka: Setiap hari, 06.15 – 21.30 WIB",
-    "voice_text": "Di depan ada Pertashop Banyumas.",
-    "trigger_radius": 100
-  },
-  {
-    "category": "Pertashop",
-    "title": "Pertashop Margosari",
-    "lat": -5.2719,
-    "lng": 104.8872,
-    "description": "Berlokasi di kawasan Margosari untuk menjangkau warga di sisi barat Kecamatan Banyumas.\nAlamat: Pekon Margosari, Kec. Banyumas, Kabupaten Pringsewu, Lampung 35376",
-    "voice_text": "Di depan ada Pertashop Margosari.",
-    "trigger_radius": 100
-  },
-  {
-    "category": "Pertashop",
-    "title": "Pertashop Sukamulya",
-    "lat": -5.2901,
-    "lng": 104.9286,
-    "description": "Melayani kebutuhan BBM harian bagi masyarakat di sekitar Pekon Sukamulya, bagian timur Kecamatan Banyumas.\nAlamat: Pekon Sukamulya, Kec. Banyumas, Kabupaten Pringsewu, Lampung 35674",
-    "voice_text": "Di depan ada Pertashop Sukamulya.",
-    "trigger_radius": 100
-  },
-  {
-    "category": "Pertashop",
-    "title": "Pertashop Pandansari Selatan",
-    "lat": -5.295,
-    "lng": 104.965,
-    "description": "Menyediakan layanan BBM resmi bagi warga di jalur penghubung Sukoharjo menuju Banyumas.\nAlamat: Pekon Pandansari Selatan, Kec. Sukoharjo, Kabupaten Pringsewu, Lampung 35674\nJam buka: Senin–Selasa & Kamis–Minggu 06.30–16.30 WIB, Rabu 06.30–15.00 WIB\nKontak: 0816-3222-1416\nCatatan: titik lokasi perkiraan pada ruas jalan.",
-    "voice_text": "Di depan ada Pertashop Pandansari Selatan.",
-    "trigger_radius": 100
-  },
-  {
-    "category": "Pertashop",
-    "title": "Pertashop Pujodadi",
-    "lat": -5.4411,
-    "lng": 104.9321,
-    "description": "Berlokasi di koridor jalan utama Pujodadi, Kecamatan Pardasuka, membantu pemerataan distribusi BBM di wilayah selatan Pringsewu.\nAlamat: Jl. Diponegoro, Pekon Pujodadi, Kec. Pardasuka, Kabupaten Pringsewu, Lampung 35682",
-    "voice_text": "Di depan ada Pertashop Pujodadi.",
-    "trigger_radius": 100
   }
 ]
