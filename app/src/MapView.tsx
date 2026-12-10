@@ -51,6 +51,28 @@ function Controller({ pos, follow, onUserDrag, fly, fit, onClick, onLongPress }:
   return null
 }
 
+// Atribusi sumber peta (wajib oleh lisensi OpenStreetMap/TomTom/Mapbox) diringkas menjadi ikon kecil "i";
+// ketuk untuk membukanya, ketuk lagi (atau tunggu 6 detik) untuk menutup. Tulisan "Leaflet" dihilangkan (prefix kosong).
+function Attribution() {
+  const map = useMap()
+  useEffect(() => {
+    const ctrl = L.control.attribution({ prefix: false, position: 'bottomright' }).addTo(map)
+    const el = ctrl.getContainer()!
+    el.classList.add('attr-collapsed')
+    let t: ReturnType<typeof setTimeout>
+    const toggle = (e: Event) => {
+      e.stopPropagation()
+      const open = el.classList.toggle('attr-collapsed') === false
+      clearTimeout(t)
+      if (open) t = setTimeout(() => el.classList.add('attr-collapsed'), 6000)
+    }
+    el.addEventListener('click', toggle)
+    L.DomEvent.disableClickPropagation(el)
+    return () => { clearTimeout(t); el.removeEventListener('click', toggle); ctrl.remove() }
+  }, [map])
+  return null
+}
+
 type Props = {
   settings: Settings
   markers: Marker[]
@@ -82,6 +104,7 @@ export default function MapView({ settings: s, traffic, onTrafficError, markers,
       center={[s.center_lat, s.center_lng]}
       zoom={s.zoom}
       zoomControl={false}
+      attributionControl={false}
       className="h-full w-full"
       {...(local && { maxBounds: LOCAL_BOUNDS, minZoom: 8 })}
     >
@@ -98,6 +121,7 @@ export default function MapView({ settings: s, traffic, onTrafficError, markers,
             tileload: () => { trafficErrors = 0 },
           }} />
       )}
+      <Attribution />
       <Controller pos={pos} follow={follow} onUserDrag={onUserDrag} fly={fly} fit={fit} onClick={onMapClick} onLongPress={onLongPress} />
 
       {corridors.map((c) => (

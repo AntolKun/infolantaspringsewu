@@ -48,3 +48,13 @@ body { background: var(--color-gray-100); color: var(--color-gray-800); font-fam
 @keyframes slide-up { from { transform: translateY(100%); } to { transform: translateY(0); } }
 .anim-down { animation: slide-down .25s ease-out; }
 .anim-up { animation: slide-up .25s ease-out; }
+
+/* Atribusi peta diringkas jadi ikon "i" (lihat Attribution di MapView.tsx) */
+.leaflet-control-attribution.attr-collapsed {
+  width: 22px; height: 22px; padding: 0; margin: 0 8px 8px 0; border-radius: 9999px; overflow: hidden;
+  font-size: 0; cursor: pointer; background: rgba(255, 255, 255, 0.75);
+}
+.leaflet-control-attribution.attr-collapsed::before {
+  content: 'i'; display: block; text-align: center; font: italic bold 14px/22px Georgia, serif; color: #374151;
+}
+.leaflet-control-attribution:not(.attr-collapsed) { cursor: pointer; margin: 0 8px 8px 0; border-radius: 6px; padding: 2px 6px; }
