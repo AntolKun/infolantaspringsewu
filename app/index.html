@@ -2,12 +2,40 @@
 <html lang="id">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" href="/favicon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="theme-color" content="#1e1e2d" />
-    <title>Peta Operasi Lilin Lampung</title>
+    <meta name="theme-color" content="#0b3fb8" />
+    <link rel="manifest" href="/manifest.json" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Info Satlantas" />
+    <title>Info Satlantas Pringsewu</title>
+    <style>
+      /* Splash tampil seketika (sebelum JavaScript termuat); gambarnya mengikuti bentuk layar: tegak atau mendatar */
+      #splash { position: fixed; inset: 0; z-index: 99999; background: #0b3fb8; transition: opacity .35s ease; }
+      #splash.hide { opacity: 0; pointer-events: none; }
+      #splash img { width: 100%; height: 100%; object-fit: cover; object-position: center top; display: block; }
+      @media (orientation: landscape) { #splash img { object-position: center; } }
+      /* HP yang lebih tinggi dari gambar (mis. 9:20): tampilkan utuh supaya tulisan tidak terpotong; sisanya biru tua senada tepi gambar */
+      @media (orientation: portrait) and (max-aspect-ratio: 9/16) {
+        #splash { background: linear-gradient(#002590, #011c77); }
+        #splash img { object-fit: contain; object-position: center; }
+      }
+      /* layar mendatar: HP lebih lebar dari 16:9 dan tablet lebih sempit; "cover" memotong logo atau tulisan, jadi tampilkan utuh */
+      @media (orientation: landscape) and (min-aspect-ratio: 19/10), (orientation: landscape) and (max-aspect-ratio: 16/10) {
+        #splash { background: #0b3fb8; }
+        #splash img { object-fit: contain; }
+      }
+    </style>
   </head>
   <body>
+    <div id="splash" aria-hidden="true">
+      <picture>
+        <source media="(orientation: landscape)" srcset="/splash-landscape.jpg" />
+        <img src="/splash-portrait.jpg" alt="" decoding="async" fetchpriority="high" />
+      </picture>
+    </div>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
