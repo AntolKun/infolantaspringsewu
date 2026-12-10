@@ -5,12 +5,11 @@ import { prepare, CATEGORIES } from './pois.js'
 
 const data = JSON.parse(readFileSync(new URL('./data/spbu-pertashop.json', import.meta.url), 'utf8'))
 
-test('data SPBU dan Pertashop: 22 titik, semua valid, di sekitar Pringsewu', () => {
+test('data SPBU: 11 titik, semua valid, di sekitar Pringsewu', () => {
   const { rows, errors } = prepare(data)
   assert.deepEqual(errors, [])
-  assert.equal(rows.length, 22)
+  assert.equal(rows.length, 11)
   assert.equal(rows.filter((r) => r.category === 'SPBU').length, 11)
-  assert.equal(rows.filter((r) => r.category === 'Pertashop').length, 11)
   for (const r of rows) {
     assert.ok(r.lat > -5.6 && r.lat < -5.1 && r.lng > 104.7 && r.lng < 105.2, `${r.title} di luar Pringsewu`)
     assert.ok(CATEGORIES[r.category])
