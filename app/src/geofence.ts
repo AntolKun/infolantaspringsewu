@@ -40,6 +40,40 @@ const angleDiff = (a: number, b: number) => {
 // Makin cepat, makin awal peringatan diberikan (jarak minimal tetap radius dari admin).
 export const effectiveRadius = (t: Target, speed?: number | null) => Math.max(t.trigger_radius, (speed ?? 0) * LEAD_SECONDS)
 
+export const SIDE_RANGE = 120 // meter: sisi kiri/kanan baru disebut saat sedekat ini (arah GPS cukup akurat)
+export const SIDE_MIN_OFFSET = 12 // meter: bergeser kurang dari ini dari jalur = dianggap tepat di depan, sisi tidak disebut
+
+export type Side = 'kiri' | 'kanan'
+
+/** Sisi titik terhadap arah gerak: positif = kanan. Null bila arah belum bisa dipercaya. */
+export function sideOf(pos: Pos, t: LL): Side | null {
+  if ((pos.speed ?? 0) < MIN_MOVING || pos.heading == null) return null
+  let rel = bearing(pos, t) - pos.heading
+  rel = ((rel + 540) % 360) - 180 // -180..180
+  if (Math.abs(rel) > MAX_ANGLE) return null
+  const lateral = distance(pos, t) * Math.sin(rad(rel))
+  if (Math.abs(lateral) < SIDE_MIN_OFFSET) return null
+  return lateral > 0 ? 'kanan' : 'kiri'
+}
+
+/**
+ * Tahap 2: titik yang sudah diumumkan (`announced`) dan kini dekat (≤ SIDE_RANGE) disebut sisinya, sekali saja.
+ * `sided` menyimpan yang sudah diproses; direset saat titik kembali belum diumumkan (pengguna sudah menjauh).
+ * Titik yang tidak punya sisi jelas (tepat di jalur, atau sudah terlewat) ditandai selesai tanpa diucapkan.
+ */
+export function dueSide<T extends Target>(pos: Pos, targets: T[], announced: Set<number>, sided: Set<number>): { t: T; side: Side }[] {
+  const moving = (pos.speed ?? 0) >= MIN_MOVING && pos.heading != null
+  const out: { t: T; side: Side }[] = []
+  for (const t of targets) {
+    if (!announced.has(t.id)) { sided.delete(t.id); continue }
+    if (sided.has(t.id) || !moving || distance(pos, t) > SIDE_RANGE) continue
+    sided.add(t.id)
+    const side = sideOf(pos, t)
+    if (side) out.push({ t, side })
+  }
+  return out
+}
+
 /**
  * Titik yang harus diumumkan sekarang. `announced` menyimpan titik yang sudah diumumkan dan
  * dimutakhirkan di sini: satu titik hanya diumumkan sekali, dan baru bisa diumumkan lagi

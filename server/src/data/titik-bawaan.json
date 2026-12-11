@@ -1,0 +1,322 @@
+[
+  {
+    "category": "SPBU",
+    "title": "SPBU Pertamina 24.353.54 Pajaresuk Timur",
+    "lat": -5.3564166,
+    "lng": 104.964235,
+    "description": "Merupakan salah satu SPBU utama di jalur lintas barat pusat kota Pringsewu yang melayani arus kendaraan antar-kabupaten.\nAlamat: Jl. Raya Pringsewu (Jalur Lintas Barat Sumatera), Pajaresuk Timur, Kel. Pringsewu Selatan, Kec. Pringsewu, Kabupaten Pringsewu, Lampung 35373\nJam buka: Setiap hari, 06.00 – 22.00 WIB",
+    "voice_text": "SPBU Pertamina Pajaresuk Timur",
+    "trigger_radius": 300,
+    "announce": true
+  },
+  {
+    "category": "SPBU",
+    "title": "SPBU Pertamina Podorejo",
+    "lat": -5.3402491,
+    "lng": 104.9753703,
+    "description": "Berlokasi di jalur penghubung kawasan utara pusat kota Pringsewu menuju Sukoharjo dan Kalirejo.\nAlamat: Jl. KH. Gholib, Podorejo, Kel. Rejosari / Podomoro, Kec. Pringsewu, Kabupaten Pringsewu, Lampung 35373\nJam buka: Setiap hari, 06.00 – 21.00 WIB",
+    "voice_text": "SPBU Pertamina Podorejo",
+    "trigger_radius": 300,
+    "announce": true
+  },
+  {
+    "category": "SPBU",
+    "title": "SPBU Pertamina 24.353.150 Tambak Rejo",
+    "lat": -5.3779625,
+    "lng": 105.0142656,
+    "description": "Terletak di ruas Jalan Lintas Barat Sumatera bagian barat Kecamatan Gading Rejo yang berbatasan langsung dengan pusat kota Pringsewu.\nAlamat: Jl. Ahmad Yani (Jalur Lintas Barat Sumatera), Pekon Tambak Rejo, Kec. Gading Rejo, Kabupaten Pringsewu, Lampung 35372",
+    "voice_text": "SPBU Pertamina Tambak Rejo",
+    "trigger_radius": 300,
+    "announce": true
+  },
+  {
+    "category": "SPBU",
+    "title": "SPBU Pertamina 24.353.76 Tambahsari",
+    "lat": -5.381031,
+    "lng": 105.0243896,
+    "description": "Melayani pengguna jalan di koridor tengah Gading Rejo pada ruas jalan lintas utama menuju Bandar Lampung.\nAlamat: Jl. Ahmad Yani KM 32, Pekon Tambahsari, Kec. Gading Rejo, Kabupaten Pringsewu, Lampung 35372\nKontak: (0729) 333110",
+    "voice_text": "SPBU Pertamina Tambahsari",
+    "trigger_radius": 300,
+    "announce": true
+  },
+  {
+    "category": "SPBU",
+    "title": "SPBU Pertamina Gadingrejo",
+    "lat": -5.3745362,
+    "lng": 105.0687381,
+    "description": "Menjadi titik pengisian BBM utama di kawasan timur Kabupaten Pringsewu yang beroperasi penuh sepanjang hari.\nAlamat: Jl. Raya Gadingrejo No. 132, Pekon Gading Rejo, Kec. Gading Rejo, Kabupaten Pringsewu, Lampung 35366\nJam buka: Buka 24 jam",
+    "voice_text": "SPBU Pertamina Gadingrejo",
+    "trigger_radius": 300,
+    "announce": true
+  },
+  {
+    "category": "SPBU",
+    "title": "SPBU Pertamina 24.353.163 Mataram",
+    "lat": -5.3341454,
+    "lng": 105.0522254,
+    "description": "Merupakan SPBU terbaru yang mulai beroperasi pada Februari 2026 di jalur alternatif penghubung Pringsewu menuju Bandara Radin Inten II.\nAlamat: Jl. Raya Mataram / Jl. Jambu Batu, Pekon Mataram, Kec. Gading Rejo, Kabupaten Pringsewu, Lampung 35372\nJam buka: Setiap hari, 06.00 – 22.00 WIB",
+    "voice_text": "SPBU Pertamina Mataram",
+    "trigger_radius": 300,
+    "announce": true
+  },
+  {
+    "category": "SPBU",
+    "title": "SPBU Pertamina 23.353.18 Pagelaran",
+    "lat": -5.3690021,
+    "lng": 104.9244908,
+    "description": "Berada di jalur lintas barat bagian barat Pringsewu yang melayani kendaraan menuju arah Tanggamus dan Pesisir Barat selama 24 jam.\nAlamat: Jl. Ahmad Yani No. 167, Pekon Gumuk Rejo, Kec. Pagelaran, Kabupaten Pringsewu, Lampung 35376\nJam buka: Buka 24 jam\nKontak: Call Center Pertamina (021) 1500000",
+    "voice_text": "SPBU Pertamina Pagelaran",
+    "trigger_radius": 300,
+    "announce": true
+  },
+  {
+    "category": "SPBU",
+    "title": "SPBU Pertamina 24.353.158 Pagelaran",
+    "lat": -5.3711004,
+    "lng": 104.8837555,
+    "description": "Terletak di pusat Kecamatan Pagelaran pada koridor utama Jalan Lintas Barat Sumatera.\nAlamat: Jl. Lintas Barat Sumatera No. 16, Pekon Pagelaran, Kec. Pagelaran, Kabupaten Pringsewu, Lampung 35376\nJam buka: Setiap hari, 06.00 – 22.00 WIB\nKontak: 0821-8009-9968",
+    "voice_text": "SPBU Pertamina Pagelaran",
+    "trigger_radius": 300,
+    "announce": true
+  },
+  {
+    "category": "SPBU",
+    "title": "SPBU Pertamina 24.353.66 Keputran",
+    "lat": -5.2852447,
+    "lng": 104.9840272,
+    "description": "Melayani kebutuhan BBM masyarakat di wilayah utara Kabupaten Pringsewu, khususnya koridor Sukoharjo dan Adiluwih.\nAlamat: Jl. Jend. Sudirman No. 6707, Pekon Keputran, Kec. Sukoharjo, Kabupaten Pringsewu, Lampung 35674\nJam buka: Setiap hari, 06.00 – 17.00 WIB",
+    "voice_text": "SPBU Pertamina Keputran",
+    "trigger_radius": 300,
+    "announce": true
+  },
+  {
+    "category": "SPBU",
+    "title": "SPBU Pertamina Margodadi",
+    "lat": -5.3873698,
+    "lng": 104.9624401,
+    "description": "Berada di jalur penghubung selatan dari pusat kota Pringsewu menuju kawasan Ambarawa dan Pardasuka.\nAlamat: Jl. Raya Margodadi, Pekon Margodadi, Kec. Ambarawa, Kabupaten Pringsewu, Lampung 35376\nJam buka: Setiap hari, 05.00 – 20.00 WIB",
+    "voice_text": "SPBU Pertamina Margodadi",
+    "trigger_radius": 300,
+    "announce": true
+  },
+  {
+    "category": "SPBU",
+    "title": "SPBU Pertamina 24.353.103 Sidodadi",
+    "lat": -5.4414217,
+    "lng": 104.93224,
+    "description": "Menjadi satu-satunya SPBU reguler yang menjangkau wilayah selatan Kabupaten Pringsewu di Kecamatan Pardasuka.\nAlamat: Jl. Raya Sidodadi, Pekon Sidodadi / Pujodadi, Kec. Pardasuka, Kabupaten Pringsewu, Lampung 35682",
+    "voice_text": "SPBU Pertamina Sidodadi",
+    "trigger_radius": 300,
+    "announce": true
+  },
+  {
+    "category": "Rawan Macet",
+    "title": "Rawan Macet Candra Pringsewu (Jalinbar km 40-41)",
+    "lat": -5.357185,
+    "lng": 104.985151,
+    "description": "Lokasi: Candra Pringsewu, Jalinbar km 40-41, Jl. Jend. A. Yani, Kec. Pringsewu.\nCara bertindak: parkir manual untuk cegah antrian di pintu masuk; pemasangan barrier dan traffic cones; satu jalur pada pintu keluar untuk cegah antrian ran; pengaturan lalu lintas; rekayasa pengalihan arus saat terjadi kemacetan.",
+    "voice_text": "titik rawan kemacetan di Candra Pringsewu",
+    "trigger_radius": 500,
+    "announce": true
+  },
+  {
+    "category": "Rawan Macet",
+    "title": "Rawan Macet SP. Pasar Terminal (Jalinbar km 40-41)",
+    "lat": -5.356353,
+    "lng": 104.980082,
+    "description": "Lokasi: SP. Pasar Terminal, Jalinbar km 40-41, Jl. Jend. A. Yani, Kec. Pringsewu, Kab. Pringsewu.\nCara bertindak: parkir manual untuk cegah antrian di pintu masuk; pemasangan barrier dan traffic cones; satu jalur pada pintu keluar untuk cegah antrian ran; pengaturan lalu lintas; rekayasa pengalihan arus saat terjadi kemacetan.",
+    "voice_text": "titik rawan kemacetan di simpang Pasar Terminal",
+    "trigger_radius": 500,
+    "announce": true
+  },
+  {
+    "category": "Rawan Laka",
+    "title": "Rawan Laka Jalinbar km 32-33 SP. ABC Wonodadi",
+    "lat": -5.370479,
+    "lng": 105.051206,
+    "description": "Lokasi: Jalinbar km 32-33, SP. ABC Pekon Wonodadi, Kec. Gadingrejo, Kab. Pringsewu.\nUpaya yang dilakukan: koordinasi dengan instansi terkait untuk pemasangan rambu dan penerangan jalan; pemasangan himbauan pada lokasi rawan laka; pengaturan lalu lintas; patroli pada jam rawan laka lantas; dikmas lantas.",
+    "voice_text": "titik rawan kecelakaan di simpang ABC Wonodadi",
+    "trigger_radius": 500,
+    "announce": true
+  },
+  {
+    "category": "Rawan Laka",
+    "title": "Rawan Laka Jalinbar km 36-37 Wates",
+    "lat": -5.383526,
+    "lng": 105.017777,
+    "description": "Lokasi: Jalinbar km 36-37, Pekon Wates, Kec. Gadingrejo, Kab. Pringsewu.\nUpaya yang dilakukan: koordinasi dengan instansi terkait untuk pemasangan rambu dan penerangan jalan; pemasangan himbauan pada lokasi rawan laka; pengaturan lalu lintas; patroli pada jam rawan laka lantas; dikmas lantas.",
+    "voice_text": "titik rawan kecelakaan di Pekon Wates",
+    "trigger_radius": 500,
+    "announce": true
+  },
+  {
+    "category": "Rawan Laka",
+    "title": "Rawan Laka Jalinbar km 41-42 Pajaresuk",
+    "lat": -5.356084,
+    "lng": 104.964371,
+    "description": "Lokasi: Jalinbar km 41-42, Pekon Pajaresuk, Kec. Pringsewu, Kab. Pringsewu.\nUpaya yang dilakukan: koordinasi dengan instansi terkait untuk pemasangan rambu dan penerangan jalan; pemasangan himbauan pada lokasi rawan laka; pengaturan lalu lintas; patroli pada jam rawan laka lantas; dikmas lantas.",
+    "voice_text": "titik rawan kecelakaan di Pajaresuk",
+    "trigger_radius": 500,
+    "announce": true
+  },
+  {
+    "category": "Rawan Bencana",
+    "title": "Rawan Banjir Jalinbar km 36-37 Tambahrejo Barat",
+    "lat": -5.381275,
+    "lng": 105.023845,
+    "description": "Lokasi: Jalinbar km 36-37, Pekon Tambahrejo Barat, Kec. Gadingrejo, Kab. Pringsewu (komplek SPBU Tambahsari).\nUpaya yang dilakukan: koordinasi dengan P2JN Wilayah II Lampung dan Pemda Pringsewu untuk perbaikan drainase; koordinasi dengan BPBD terkait penanganan bencana; koordinasi dengan Dishub untuk rekayasa pengalihan arus lalu lintas.",
+    "voice_text": "titik rawan banjir di Tambahrejo Barat, komplek SPBU Tambahsari",
+    "trigger_radius": 500,
+    "announce": true
+  },
+  {
+    "category": "Terminal",
+    "title": "Terminal Gadingrejo",
+    "lat": -5.3738379,
+    "lng": 105.0615042,
+    "description": "Terminal tipe C.\nAlamat: Jalinbar km 30-31, Pekon Gading Rejo, Kec. Gadingrejo, Kab. Pringsewu",
+    "voice_text": "Terminal Gadingrejo",
+    "trigger_radius": 300,
+    "announce": true
+  },
+  {
+    "category": "Rumah Sakit",
+    "title": "RSUD Pringsewu",
+    "lat": -5.367781,
+    "lng": 104.9375125,
+    "description": "Alamat: Jalinbar km 45-46, Pekon Ganjaran, Kec. Pagelaran, Kab. Pringsewu\nTelp: (0729) 23582",
+    "voice_text": "Rumah Sakit Umum Daerah Pringsewu",
+    "trigger_radius": 300,
+    "announce": true
+  },
+  {
+    "category": "Rumah Sakit",
+    "title": "RSIA Mutiara Hati",
+    "lat": -5.3825859,
+    "lng": 105.0211395,
+    "description": "Alamat: Jalinbar km 34-35, Pekon Tambahsari, Kec. Gadingrejo, Kab. Pringsewu\nTelp: (0729) 7330324",
+    "voice_text": "Rumah Sakit Ibu dan Anak Mutiara Hati",
+    "trigger_radius": 300,
+    "announce": true
+  },
+  {
+    "category": "Rumah Sakit",
+    "title": "Klinik Shella Medica",
+    "lat": -5.3821318,
+    "lng": 105.0210205,
+    "description": "Alamat: Jalinbar km 34-35, Pekon Tambahsari, Kec. Gadingrejo, Kab. Pringsewu\nTelp: 0812-7774-6922",
+    "voice_text": "Klinik Shella Medica",
+    "trigger_radius": 300,
+    "announce": true
+  },
+  {
+    "category": "Rumah Sakit",
+    "title": "RS Mitra Husada",
+    "lat": -5.3585245,
+    "lng": 104.9907498,
+    "description": "Alamat: Jalinbar km 40-41, Pekon Sidoharjo, Kec. Pringsewu, Kab. Pringsewu\nTelp: (0729) 23792",
+    "voice_text": "Rumah Sakit Mitra Husada",
+    "trigger_radius": 300,
+    "announce": true
+  },
+  {
+    "category": "Rumah Sakit",
+    "title": "RS Surya Asih",
+    "lat": -5.3572734,
+    "lng": 104.9843128,
+    "description": "Alamat: Jalinbar km 41-42, Jl. Jend. A. Yani, Pringsewu, Kel. Pringsewu Selatan\nTelp: (0729) 21162",
+    "voice_text": "Rumah Sakit Surya Asih",
+    "trigger_radius": 300,
+    "announce": true
+  },
+  {
+    "category": "Rumah Sakit",
+    "title": "RS Wisma Rini",
+    "lat": -5.3551657,
+    "lng": 104.9717906,
+    "description": "Alamat: Jalinbar km 42-43, Jl. Jend. Sudirman, Pringsewu, Kel. Pringsewu Selatan\nTelp: (0729) 21096, 0812-7862-8068",
+    "voice_text": "Rumah Sakit Wisma Rini",
+    "trigger_radius": 300,
+    "announce": true
+  },
+  {
+    "category": "Bengkel",
+    "title": "Dunlop Auto Ban Center & Service",
+    "lat": -5.3705838,
+    "lng": 105.051941,
+    "description": "Bengkel R4 resmi.\nAlamat: Jalinbar km 31-32, Wonodadi, Kec. Gadingrejo\nKontak: 0822-8183-0642",
+    "voice_text": "",
+    "trigger_radius": 300,
+    "announce": false
+  },
+  {
+    "category": "Bengkel",
+    "title": "Mitsubishi Budi Berlian",
+    "lat": -5.3812417,
+    "lng": 105.025098,
+    "description": "Bengkel R4 resmi.\nAlamat: Jalinbar km 34-35, Tambahsari, Kec. Gadingrejo\nKontak: 0729-333369",
+    "voice_text": "",
+    "trigger_radius": 300,
+    "announce": false
+  },
+  {
+    "category": "Bengkel",
+    "title": "Oto 2000",
+    "lat": -5.3613098,
+    "lng": 104.9962145,
+    "description": "Bengkel R4 resmi.\nAlamat: Jalinbar km 41-42, Jl. Jend. A. Yani, Pringsewu\nKontak: 0729-23530",
+    "voice_text": "",
+    "trigger_radius": 300,
+    "announce": false
+  },
+  {
+    "category": "Bengkel",
+    "title": "Sumber Rejeki",
+    "lat": -5.3553446,
+    "lng": 104.9671548,
+    "description": "Bengkel R4 resmi.\nAlamat: Jalinbar km 42-43, Pajaresuk, Pringsewu\nKontak: 0729-23496, 0813-7980-4973",
+    "voice_text": "",
+    "trigger_radius": 300,
+    "announce": false
+  },
+  {
+    "category": "Bengkel",
+    "title": "Bengkel Hasbi",
+    "lat": -5.3682777,
+    "lng": 104.9278323,
+    "description": "Bengkel R4 resmi.\nAlamat: Jalinbar km 47-48, Gumukrejo, Kec. Pagelaran\nKontak: 0729-3360781, 0812-7147-8818",
+    "voice_text": "",
+    "trigger_radius": 300,
+    "announce": false
+  },
+  {
+    "category": "Bengkel",
+    "title": "Honda AHASS 7006 Semarang Jaya",
+    "lat": -5.3701348,
+    "lng": 105.0565196,
+    "description": "Bengkel R2 resmi.\nAlamat: Jalinbar km 31-32, Pekon Wonokato, Kec. Gadingrejo\nKontak: 0813-6811-7895",
+    "voice_text": "",
+    "trigger_radius": 300,
+    "announce": false
+  },
+  {
+    "category": "Bengkel",
+    "title": "Akur Motor (Honda)",
+    "lat": -5.356962,
+    "lng": 104.9848981,
+    "description": "Bengkel R2 resmi.\nAlamat: Jalinbar km 41-42, Jl. Jend. A. Yani, Pringsewu\nKontak: 0729-21021",
+    "voice_text": "",
+    "trigger_radius": 300,
+    "announce": false
+  },
+  {
+    "category": "Bengkel",
+    "title": "Lautan Teduh (Yamaha)",
+    "lat": -5.3569722,
+    "lng": 104.9834866,
+    "description": "Bengkel R2 resmi.\nAlamat: Jalinbar km 41-42, Jl. Jend. A. Yani, Pringsewu\nKontak: 0729-22798",
+    "voice_text": "",
+    "trigger_radius": 300,
+    "announce": false
+  }
+]

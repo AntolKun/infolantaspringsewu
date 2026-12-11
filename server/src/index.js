@@ -545,9 +545,9 @@ app.post('/api/markers', async (c) => {
   const { value: v, error } = parseMarker(await c.req.json().catch(() => ({})))
   if (error) return c.json({ error }, 400)
   const { rows } = await pool.query(
-    `INSERT INTO markers (category_id, title, description, lat, lng, trigger_radius, voice_text, active)
-     VALUES ($1,$2,$3,$4,$5,$6,$7,$8) RETURNING id`,
-    [v.category_id, v.title, v.description, v.lat, v.lng, v.trigger_radius, v.voice_text, v.active])
+    `INSERT INTO markers (category_id, title, description, lat, lng, trigger_radius, voice_text, active, announce)
+     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9) RETURNING id`,
+    [v.category_id, v.title, v.description, v.lat, v.lng, v.trigger_radius, v.voice_text, v.active, v.announce])
   return c.json(await getMarker(rows[0].id), 201)
 })
 
@@ -556,8 +556,8 @@ app.put('/api/markers/:id', async (c) => {
   if (error) return c.json({ error }, 400)
   const { rowCount } = await pool.query(
     `UPDATE markers SET category_id=$2, title=$3, description=$4, lat=$5, lng=$6,
-       trigger_radius=$7, voice_text=$8, active=$9, updated_at=now() WHERE id=$1`,
-    [c.req.param('id'), v.category_id, v.title, v.description, v.lat, v.lng, v.trigger_radius, v.voice_text, v.active])
+       trigger_radius=$7, voice_text=$8, active=$9, announce=$10, updated_at=now() WHERE id=$1`,
+    [c.req.param('id'), v.category_id, v.title, v.description, v.lat, v.lng, v.trigger_radius, v.voice_text, v.active, v.announce])
   if (!rowCount) return c.json({ error: 'Marker tidak ditemukan' }, 404)
   return c.json(await getMarker(c.req.param('id')))
 })

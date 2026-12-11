@@ -82,8 +82,7 @@ export default function MarkerForm({ id, data, images: initImages, categories, o
   }
 
   function speak() {
-    if (!data.voice_text) return
-    const u = new SpeechSynthesisUtterance(data.voice_text)
+    const u = new SpeechSynthesisUtterance(`Dalam ${data.trigger_radius || 0} meter, ada ${data.voice_text || data.title}.`)
     u.lang = 'id-ID'
     speechSynthesis.cancel()
     speechSynthesis.speak(u)
@@ -144,17 +143,24 @@ export default function MarkerForm({ id, data, images: initImages, categories, o
             <input className="input" type="number" min={10} max={5000} value={Number.isNaN(data.trigger_radius) ? '' : data.trigger_radius}
               onChange={(e) => set('trigger_radius', num(e.target.value))} required />
           </div>
-          <label className="flex items-center gap-2 pb-2.5 text-sm text-gray-700">
-            <input type="checkbox" className="h-4 w-4 accent-primary" checked={data.active} onChange={(e) => set('active', e.target.checked)} />
-            Aktif di aplikasi user
-          </label>
+          <div className="space-y-1.5 pb-2.5">
+            <label className="flex items-center gap-2 text-sm text-gray-700">
+              <input type="checkbox" className="h-4 w-4 accent-primary" checked={data.active} onChange={(e) => set('active', e.target.checked)} />
+              Aktif di aplikasi user
+            </label>
+            <label className="flex items-center gap-2 text-sm text-gray-700">
+              <input type="checkbox" className="h-4 w-4 accent-primary" checked={data.announce} onChange={(e) => set('announce', e.target.checked)} />
+              Beri peringatan suara
+            </label>
+          </div>
         </div>
 
         <div>
-          <label className="label">Teks suara peringatan</label>
-          <textarea className="input" rows={3} placeholder="100 meter di depan ada jalur rawan kecelakaan, harap berhati-hati"
+          <label className="label">Nama yang disebut di suara peringatan</label>
+          <textarea className="input" rows={2} placeholder="titik rawan kecelakaan di Jalinbar kilometer 36 sampai 37"
             value={data.voice_text} onChange={(e) => set('voice_text', e.target.value)} />
-          <button type="button" onClick={speak} disabled={!data.voice_text}
+          <p className="mt-1 text-xs text-gray-500">Aplikasi mengucapkan: “Dalam {data.trigger_radius || 0} meter, ada …”. Kosong = memakai judul marker.</p>
+          <button type="button" onClick={speak}
             className="mt-2 inline-flex items-center gap-1.5 text-xs font-medium text-primary hover:underline disabled:text-gray-400 disabled:no-underline">
             <Volume2 size={14} /> Dengarkan
           </button>

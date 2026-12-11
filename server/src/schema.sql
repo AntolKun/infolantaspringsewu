@@ -53,6 +53,9 @@ CREATE TABLE IF NOT EXISTS alt_routes (
 );
 
 -- Status otomatis dari data lalu lintas (TomTom). Status manual di kolom `status` tetap menang bila masih berlaku.
+-- Marker yang announce=false hanya tampil di peta (tanpa suara/peringatan saat mendekat).
+ALTER TABLE markers ADD COLUMN IF NOT EXISTS announce boolean NOT NULL DEFAULT true;
+
 ALTER TABLE corridors ADD COLUMN IF NOT EXISTS auto_status text CHECK (auto_status IN ('lancar', 'padat', 'macet', 'tutup'));
 ALTER TABLE corridors ADD COLUMN IF NOT EXISTS auto_ratio real;
 ALTER TABLE corridors ADD COLUMN IF NOT EXISTS auto_at timestamptz;

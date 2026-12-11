@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { bearing, destination, distance, due, type Pos } from './geofence'
+import { bearing, destination, distance, due, dueSide, type Pos, type Side } from './geofence'
 import { pointAt, type Prepared } from './route'
 import type { Marker } from './api'
 import { startKeepAlive, stopKeepAlive } from './keepAlive'
@@ -9,13 +9,14 @@ export type Fix = Pos & { accuracy?: number }
 const SIM_SPEED = 15 // m/s ≈ 54 km/jam
 const DRIVE_SPEED = 20 // m/s ≈ 72 km/jam
 const MAX_ACCURACY = 80 // meter: fix GPS yang lebih kasar tidak dipakai untuk memicu peringatan
+const NO_SIDE = /^rawan/i // kategori yang titiknya di badan jalan
 
 /**
  * Posisi pengguna + peringatan marker (geofence). Dipisah dari panduan rute: pelacakan GPS (`tracking`)
  * berjalan sendiri sehingga peringatan aktif tanpa harus memulai navigasi.
  * Sumber posisi: GPS asli, atau simulasi (`sim`: tap peta / demo / mengemudi di rute) untuk mencoba tanpa berkendara.
  */
-export function useNavigation(markers: Marker[], onAlert: (m: Marker) => void) {
+export function useNavigation(markers: Marker[], onAlert: (m: Marker, meters: number) => void, onSide?: (m: Marker, side: Side) => void) {
   const [tracking, setTracking] = useState(false)
   const [sim, setSim] = useState(false)
   const [pos, setPos] = useState<Fix | null>(null)
@@ -26,6 +27,9 @@ export function useNavigation(markers: Marker[], onAlert: (m: Marker) => void) {
   markersRef.current = markers
   const alertRef = useRef(onAlert)
   alertRef.current = onAlert
+  const sideRef = useRef(onSide)
+  sideRef.current = onSide
+  const sided = useRef(new Set<number>())
   const posRef = useRef<Fix | null>(null)
   const timer = useRef<number>(0)
 
@@ -35,7 +39,12 @@ export function useNavigation(markers: Marker[], onAlert: (m: Marker) => void) {
     posRef.current = p
     setPos(p)
     if (p.accuracy != null && p.accuracy > MAX_ACCURACY) return
-    due(p, markersRef.current, announced.current).forEach((m) => alertRef.current(m))
+    // Marker announce=false (mis. bengkel) hanya tampil di peta, tanpa peringatan.
+    const targets = markersRef.current.filter((m) => m.announce !== false)
+    due(p, targets, announced.current).forEach((m) => alertRef.current(m, distance(p, m)))
+    // Rawan laka/macet/bencana ada di badan jalan: tidak punya sisi kiri/kanan.
+    dueSide(p, targets.filter((m) => !NO_SIDE.test(m.category_name)), announced.current, sided.current)
+      .forEach(({ t, side }) => sideRef.current?.(t, side))
   }, [])
 
   // GPS asli (ditunda selama simulasi berjalan)

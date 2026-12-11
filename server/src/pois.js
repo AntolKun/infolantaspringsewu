@@ -1,11 +1,16 @@
-// Impor titik bawaan (SPBU, Pertashop, dst.) dari server/src/data/*.json ke tabel markers.
+// Impor titik bawaan (SPBU, rumah sakit, terminal, rawan laka/macet/bencana, bengkel) dari server/src/data/*.json ke tabel markers.
 // Aman diulang: titik yang sudah ada (judul sama, atau kategori sama dan jaraknya kurang dari ±45 m) dilewati.
 import { parseMarker } from './validate.js'
 
-// Kategori yang dibuat bila belum ada (SPBU sudah ada di data bawaan; Pertashop baru).
+// Kategori yang dibuat bila belum ada (yang sudah ada di database tidak diubah).
 export const CATEGORIES = {
+  'Rawan Laka': { color: '#dc2626', icon: '⚠️' },
+  'Rawan Macet': { color: '#ea580c', icon: '🚦' },
+  'Rawan Bencana': { color: '#0284c7', icon: '🌊' },
   SPBU: { color: '#ca8a04', icon: '⛽' },
-  Pertashop: { color: '#d97706', icon: '🛢️' },
+  'Rumah Sakit': { color: '#db2777', icon: '➕' },
+  Terminal: { color: '#4f46e5', icon: '🚌' },
+  Bengkel: { color: '#64748b', icon: '🔧' },
 }
 
 /** Periksa semua baris data; mengembalikan { rows, errors } tanpa menyentuh database. */
@@ -27,10 +32,11 @@ export function prepare(list) {
 
 /**
  * Masukkan ke database. Mengembalikan { added, skipped, moved }.
- * updateCoords: titik yang judulnya sudah ada dipindahkan ke koordinat di data (hanya lat/lng; judul,
- * deskripsi, dan suntingan admin lainnya tidak disentuh).
+ * updateCoords: titik yang judulnya sudah ada dipindahkan ke koordinat di data (hanya lat/lng).
+ * refresh: titik yang judulnya sudah ada disamakan dengan data (koordinat, radius, teks suara, deskripsi,
+ * pengumuman suara); judul, kategori, status aktif, dan gambar tidak disentuh.
  */
-export async function importPois(pool, list, { updateCoords = false } = {}) {
+export async function importPois(pool, list, { updateCoords = false, refresh = false } = {}) {
   const { rows, errors } = prepare(list)
   if (errors.length) throw new Error(`Data tidak valid:\n${errors.join('\n')}`)
 
@@ -46,7 +52,15 @@ export async function importPois(pool, list, { updateCoords = false } = {}) {
       ids[name] = (await client.query('SELECT id FROM categories WHERE name = $1', [name])).rows[0].id
     }
     for (const r of rows) {
-      if (updateCoords) {
+      if (refresh) {
+        const up = await client.query(
+          `UPDATE markers SET lat = $2, lng = $3, trigger_radius = $4, voice_text = $5, description = $6, announce = $7, updated_at = now()
+           WHERE lower(title) = lower($1)
+             AND (lat <> $2 OR lng <> $3 OR trigger_radius <> $4 OR voice_text <> $5 OR description <> $6 OR announce <> $7)`,
+          [r.title, r.lat, r.lng, r.trigger_radius, r.voice_text, r.description, r.announce],
+        )
+        if (up.rowCount) { moved += up.rowCount; continue }
+      } else if (updateCoords) {
         const up = await client.query(
           `UPDATE markers SET lat = $2, lng = $3, updated_at = now()
            WHERE lower(title) = lower($1) AND (lat <> $2 OR lng <> $3)`,
@@ -63,8 +77,8 @@ export async function importPois(pool, list, { updateCoords = false } = {}) {
       )
       if (dup.rowCount) { skipped++; continue }
       await client.query(
-        'INSERT INTO markers (category_id, title, description, lat, lng, trigger_radius, voice_text, active) VALUES ($1,$2,$3,$4,$5,$6,$7,$8)',
-        [ids[r.category], r.title, r.description, r.lat, r.lng, r.trigger_radius, r.voice_text, r.active],
+        'INSERT INTO markers (category_id, title, description, lat, lng, trigger_radius, voice_text, active, announce) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)',
+        [ids[r.category], r.title, r.description, r.lat, r.lng, r.trigger_radius, r.voice_text, r.active, r.announce],
       )
       added++
     }

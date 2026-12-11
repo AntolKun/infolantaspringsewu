@@ -21,6 +21,7 @@ export function parseMarker(b) {
       trigger_radius: radius,
       voice_text: str(b.voice_text),
       active: b.active !== false,
+      announce: b.announce !== false,
     },
   }
 }

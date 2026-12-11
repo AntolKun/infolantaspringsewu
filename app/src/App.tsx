@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { BellRing, LocateFixed, MapPinned, Play, Search, Square, TrafficCone, Volume2, VolumeX } from 'lucide-react'
 import { api, type Marker, type Settings } from './api'
-import { distance } from './geofence'
+import { distance, type Side } from './geofence'
 import { fmtDist, fmtTime, prepare, type RouteData } from './route'
 import { altForTravel, BLOCKING, STATUS_LABEL, type Corridor } from './corridor'
 import { say, stopSpeech, useVoiceStatus } from './speech'
@@ -100,13 +100,18 @@ export default function App() {
   const voiceRef = useRef(voice)
   voiceRef.current = voice
 
-  const onAlert = useCallback((m: Marker) => {
+  const onAlert = useCallback((m: Marker, meters: number) => {
     setAlert(m)
     navigator.vibrate?.([250, 120, 250])
-    if (voiceRef.current) say(m.voice_text || `Hati-hati, di depan ada ${m.title}`)
+    if (voiceRef.current) say(`Dalam ${Math.max(50, Math.round(meters / 50) * 50)} meter, ada ${m.voice_text || m.title}.`)
   }, [])
 
-  const nav = useNavigation(markers, onAlert)
+  // Tahap 2, saat sudah dekat: sebutkan titik berada di kiri atau kanan jalur.
+  const onSide = useCallback((m: Marker, side: Side) => {
+    if (voiceRef.current) say(`${m.voice_text || m.title} di sebelah ${side}.`)
+  }, [])
+
+  const nav = useNavigation(markers, onAlert, onSide)
 
   // Pulihkan peringatan dari kunjungan sebelumnya bila izin lokasi sudah diberikan.
   useEffect(() => {

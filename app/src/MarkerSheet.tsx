@@ -31,9 +31,11 @@ export default function MarkerSheet({ marker: m, onNavigate, onClose }: { marker
 
         {m.description && <p className="mt-4 text-[15px] leading-relaxed whitespace-pre-line text-gray-700">{m.description}</p>}
 
-        <p className="mt-4 rounded-xl bg-gray-100 px-4 py-3 text-sm text-gray-600">
-          Peringatan suara diberikan sekitar <b>{m.trigger_radius} meter</b> sebelum titik ini.
-        </p>
+        {m.announce !== false && (
+          <p className="mt-4 rounded-xl bg-gray-100 px-4 py-3 text-sm text-gray-600">
+            Peringatan suara diberikan sekitar <b>{m.trigger_radius} meter</b> sebelum titik ini.
+          </p>
+        )}
 
         <button onClick={onNavigate} className="mt-4 flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary text-sm font-semibold text-white active:bg-primary-active">
           <Navigation size={18} /> Navigasi ke sini

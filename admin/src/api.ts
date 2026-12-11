@@ -11,6 +11,7 @@ export type Marker = {
   trigger_radius: number
   voice_text: string
   active: boolean
+  announce: boolean
   color: string
   icon: string
   category_name: string

@@ -35,7 +35,7 @@ export default function Markers() {
     if (!c) return
     const data = {
       category_id: c.id, title: '', description: '', lat: settings.center_lat, lng: settings.center_lng,
-      trigger_radius: 100, voice_text: '', active: true,
+      trigger_radius: 300, voice_text: '', active: true, announce: true,
     }
     setDraft({ data, images: [] })
     setFly({ lat: data.lat, lng: data.lng, key: `new-${Date.now()}` })
