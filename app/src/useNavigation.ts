@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { bearing, destination, distance, due, type Pos } from './geofence'
 import { pointAt, type Prepared } from './route'
 import type { Marker } from './api'
+import { startKeepAlive, stopKeepAlive } from './keepAlive'
 
 export type Fix = Pos & { accuracy?: number }
 
@@ -61,9 +62,13 @@ export function useNavigation(markers: Marker[], onAlert: (m: Marker) => void) {
     return () => { document.removeEventListener('visibilitychange', onVisible); lock?.release().catch(() => {}) }
   }, [active])
 
+  // Audio senyap + Media Session agar GPS dan suara tidak dibekukan saat layar mati
+  useEffect(() => { if (!active) stopKeepAlive() }, [active])
+
   const stopTimer = () => { clearInterval(timer.current); timer.current = 0 }
 
   const startTracking = () => {
+    startKeepAlive(() => setTracking(false))
     announced.current.clear()
     setError('')
     setTracking(true)
